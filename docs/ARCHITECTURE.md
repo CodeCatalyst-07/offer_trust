@@ -16,8 +16,8 @@ Status key: **Done** is built and tested. **In progress** is built and tested bu
 
 | Layer      | Folder         | May import          | Status                                                                 |
 | ---------- | -------------- | ------------------- | ---------------------------------------------------------------------- |
-| shared     | `src/shared`   | nothing in the repo | Done: Role, `roleFromClaims`, `Result`, zod schemas                    |
-| core       | `src/core`     | shared              | In progress: the offer check engine (Phase 2.1a). No route uses it yet |
+| shared     | `src/shared`   | nothing in the repo | Done: Role, `roleFromClaims`, `Result`, zod schemas (offers, consent, cases, audit, identifiers) |
+| core       | `src/core`     | shared              | Done: offer check engine (2.1a + C1-C6), identifiers/peppers/redaction, consent, cases, audit chain |
 | llm        | `src/llm`      | shared, core        | Planned: empty on purpose                                              |
 | server     | `src/server`   | shared, core, llm   | Done: config, middleware, auth, two routes                             |
 | web        | `src/web`      | shared              | Done: shell, design system, sign-in                                    |
@@ -83,8 +83,17 @@ flowchart TD
 | `ruleset/`             | The versioned data: weights, keyword lists in English and Hindi, wording, and a safe-regex checker  |
 | `rules/`               | The ten rules, each `(ctx) => Flag[]`, registered in one list                                       |
 | `scoring/`, `actions/` | Score and band, model-flag checks, and the next-best-action table                                   |
+| `identifiers`, `keyed-hash`, `redact` | Entity normalization, versioned HMAC pepper rotation, masking, and PII/credential redaction |
+| `consent/`             | Purpose-to-field policy, pure consent state machine, default-deny access evaluation, and granularity |
+| `cases/`               | Report & blacklist 12-state machine, four-eyes moderation, appeals, public whitelist, and `docs/CASE-STATES.md` |
+| `audit/`               | Deterministic `canonicalJson`, per-stream SHA-256 hash chain, `verifyChain`, and checkpoints         |
 
 Why the engine is built this way, and what its calibration does and does not show, is in `docs/adr/0004-explainable-scoring.md`. Every rule, weight and false-positive note is in `docs/RULES.md`, which is generated from the ruleset.
+
+## Decisions for later phases
+
+- **`KnownDocumentSummary` is stored hash-only (see Phase 2.3):** Firestore collection `knownDocs/{digest}` persists only hashes, MinHash signature, skeleton hash, keyed contact-identifier digests with `kid`, coarse first-seen date, and a capped list of pseudonymous candidate hashes — never raw letter text or raw identifiers.
+- **Pepper rotation procedure:** Documented in `docs/OPERATIONS.md` (`HASH_PEPPERS` and `HASH_PEPPER_ACTIVE_KID`). Lookups query all active/retained `kid`s via `lookupDigests`; retiring an unmigrated `kid` fails loudly with `pepper_retired`.
 
 ## Why a rules-first hybrid
 
