@@ -46,8 +46,18 @@ jobs:
         with:
           fetch-depth: 0 # scan the full history, not just the latest commit
           persist-credentials: false
-      - uses: gitleaks/gitleaks-action@v3
+      # Run the pinned gitleaks binary directly. The packaged action scans only the pushed range,
+      # which fails on a first push, and needs a licence for organisation accounts.
+      - name: Install gitleaks (pinned, checksum verified)
         env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          # Only needed when the repository belongs to an organisation, not a personal account.
-          GITLEAKS_LICENSE: ${{ secrets.GITLEAKS_LICENSE }}
+          GITLEAKS_VERSION: 8.30.1
+          GITLEAKS_SHA256: 551f6fc83ea457d62a0d98237cbad105af8d557003051f41f3e7ca7b3f2470eb
+        run: |
+          curl -sSfL -o gitleaks.tar.gz \
+            "https://github.com/gitleaks/gitleaks/releases/download/v${GITLEAKS_VERSION}/gitleaks_${GITLEAKS_VERSION}_linux_x64.tar.gz"
+          echo "${GITLEAKS_SHA256}  gitleaks.tar.gz" | sha256sum --check -
+          tar -xzf gitleaks.tar.gz gitleaks
+          sudo install -m 0755 gitleaks /usr/local/bin/gitleaks
+          rm gitleaks.tar.gz gitleaks
+      - name: Scan full git history
+        run: gitleaks git --redact --no-banner --verbose .
