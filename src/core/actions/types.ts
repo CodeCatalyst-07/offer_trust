@@ -13,6 +13,8 @@ export interface ActionContext {
   readonly claimsLackEvidence: boolean;
   /** A field that differs from the issuer record was read with low confidence, so ask first. */
   readonly needsConfirmation: boolean;
+  /** The submitted text is below the minimum analyzable length. */
+  readonly tooShort: boolean;
 }
 
 /** A condition. A missing key matches anything. A list matches any of its members. */
@@ -26,6 +28,7 @@ export interface ActionWhen {
   readonly ownOrganisationLetter?: boolean;
   readonly claimsLackEvidence?: boolean;
   readonly needsConfirmation?: boolean;
+  readonly tooShort?: boolean;
 }
 
 /** One row of the decision table. The first row that matches wins. */

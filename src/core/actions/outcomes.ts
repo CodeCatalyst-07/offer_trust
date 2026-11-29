@@ -8,6 +8,7 @@ import { decideAction } from './decide.js';
 export const VERIFICATION_KINDS = [
   'matched',
   'needs_confirmation',
+  'too_short',
   'no_record',
   'template_known_domain',
   'fields_differ',
@@ -32,6 +33,7 @@ const RESULTS: Readonly<Record<VerificationKind, Pick<VerificationResult, 'statu
   {
     matched: { status: 'verified', reasons: ['matched'] },
     needs_confirmation: { status: 'unverified', reasons: ['needs_confirmation'] },
+    too_short: { status: 'unverified', reasons: ['too_short'] },
     no_record: { status: 'unverified', reasons: ['no_record'] },
     template_known_domain: { status: 'unverified', reasons: ['template_known_domain'] },
     fields_differ: { status: 'mismatch', reasons: ['fields_differ'] },
@@ -100,8 +102,8 @@ function judge(
   }
   if (mismatch && !hasIssuerStop(stop)) {
     return {
-      reachable: true,
-      note: 'A mismatch without the issuer hard stop: only for a letter under four characters, which cannot be quoted.',
+      reachable: false,
+      note: 'A mismatch only happens when the letter reaches the minimum analyzable length, so an issuer hard stop always fires.',
     };
   }
   return { reachable: true, note: '' };
@@ -129,6 +131,7 @@ export function outcomeRows(): OutcomeRow[] {
             ownOrganisationLetter: false,
             claimsLackEvidence: false,
             needsConfirmation: reasons.includes('needs_confirmation'),
+            tooShort: verification === 'too_short',
           });
           return result.ok ? result.value.id : null;
         };
@@ -173,7 +176,8 @@ export function renderOutcomesDoc(): string {
     '  the letter or the people behind it. A mismatch means the letter does not match the issuer record.',
     '  Unverified means we could not verify it.',
     '- **Verification result** says why: `matched`, `needs_confirmation` (a field read with low',
-    '  confidence differs, so the user is asked to confirm it), `no_record`, `template_known_domain`,',
+    '  confidence differs, so the user is asked to confirm it), `too_short` (below the minimum',
+    '  analyzable length), `no_record`, `template_known_domain`,',
     '  `fields_differ`, `code_problem` (the code is missing, malformed, misread or wrong) and',
     '  `impersonation` (a registered template sent from an unverified domain).',
     '- **Hard stop** is `issuer_mismatch`, `blacklist_with_payment` (a listed identifier together with a',

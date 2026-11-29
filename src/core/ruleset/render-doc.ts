@@ -81,6 +81,7 @@ export function renderRulesDoc(ruleset: Ruleset): string {
     `- Countries with an expected currency: ${ruleset.countryCurrencies.length} groups, ${ruleset.countryCurrencies.reduce((n, c) => n + c.names.length, 0)} names`,
     `- A deadline within ${ruleset.thresholds.urgentHours} hours counts as pressure.`,
     `- Pay components may differ from the total by up to ${ruleset.thresholds.sumTolerance * 100}% before we mention it.`,
+    `- Letters shorter than ${ruleset.thresholds.minAnalyzableChars} normalized characters are Unverified (\`too_short\`) and never Mismatch.`,
     confirmLine(ruleset),
     '',
   ];

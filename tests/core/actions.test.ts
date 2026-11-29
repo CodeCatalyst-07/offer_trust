@@ -20,25 +20,27 @@ function allContexts(): ActionContext[] {
         for (const paymentDemanded of BOOLS)
           for (const ownOrganisationLetter of BOOLS)
             for (const claimsLackEvidence of BOOLS)
-              for (const needsConfirmation of BOOLS) {
-                all.push({
-                  role,
-                  verification,
-                  band,
-                  paymentDemanded,
-                  ownOrganisationLetter,
-                  claimsLackEvidence,
-                  needsConfirmation,
-                });
-              }
+              for (const needsConfirmation of BOOLS)
+                for (const tooShort of BOOLS) {
+                  all.push({
+                    role,
+                    verification,
+                    band,
+                    paymentDemanded,
+                    ownOrganisationLetter,
+                    claimsLackEvidence,
+                    needsConfirmation,
+                    tooShort,
+                  });
+                }
   return all;
 }
 
 describe('the action table', () => {
   const contexts = allContexts();
 
-  it('covers every one of the 768 combinations', () => {
-    expect(contexts).toHaveLength(4 * 3 * 4 * 2 * 2 * 2 * 2);
+  it('covers every one of the 1536 combinations', () => {
+    expect(contexts).toHaveLength(4 * 3 * 4 * 2 * 2 * 2 * 2 * 2);
     const missing = contexts.filter((c) => !decideAction(c).ok);
     expect(missing, `no action for: ${JSON.stringify(missing.slice(0, 3))}`).toEqual([]);
   });
@@ -97,6 +99,7 @@ describe('the required examples', () => {
     ownOrganisationLetter: false,
     claimsLackEvidence: false,
     needsConfirmation: false,
+    tooShort: false,
   };
 
   it('tells a candidate to not pay, check the company and report it', () => {
@@ -145,6 +148,7 @@ describe('confirming a field read with low confidence', () => {
     ownOrganisationLetter: false,
     claimsLackEvidence: false,
     needsConfirmation: true,
+    tooShort: false,
   };
   const id = (ctx: ActionContext): string | undefined => {
     const result = decideAction(ctx);
@@ -173,6 +177,13 @@ describe('confirming a field read with low confidence', () => {
   });
   it('leaves a plain unverified letter on its old action', () => {
     expect(id({ ...base, needsConfirmation: false })).toBe('candidate-unverified-low');
+  });
+  it('asks for the full letter when tooShort is true', () => {
+    for (const role of ROLES) {
+      expect(id({ ...base, role, needsConfirmation: false, tooShort: true })).toBe(
+        'provide-full-letter',
+      );
+    }
   });
 });
 

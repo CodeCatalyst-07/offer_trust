@@ -359,4 +359,23 @@ describe('low-confidence extraction never causes a hard stop', () => {
     expect(result.verification.status).toBe('unverified');
     expect(result.action.headline).toMatch(/^Do not pay/);
   });
+
+  it('never returns Mismatch when the text is below minAnalyzableChars', () => {
+    const result = analyzeOffer(
+      {
+        ...base,
+        text: 'Short offer snippet with wrong salary.',
+        fields: { ...wrongPay, issuerCode: undefined },
+        issuerRecord: record,
+      },
+      deps,
+    );
+    expect(result.verification).toEqual({
+      status: 'unverified',
+      reasons: ['too_short'],
+      diffs: [],
+    });
+    expect(result.hardStops).toEqual([]);
+    expect(result.action.id).toBe('provide-full-letter');
+  });
 });

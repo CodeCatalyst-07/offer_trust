@@ -10,7 +10,8 @@ next action that a candidate sees. Other roles get their own actions from the sa
   the letter or the people behind it. A mismatch means the letter does not match the issuer record.
   Unverified means we could not verify it.
 - **Verification result** says why: `matched`, `needs_confirmation` (a field read with low
-  confidence differs, so the user is asked to confirm it), `no_record`, `template_known_domain`,
+  confidence differs, so the user is asked to confirm it), `too_short` (below the minimum
+  analyzable length), `no_record`, `template_known_domain`,
   `fields_differ`, `code_problem` (the code is missing, malformed, misread or wrong) and
   `impersonation` (a registered template sent from an unverified domain).
 - **Hard stop** is `issuer_mismatch`, `blacklist_with_payment` (a listed identifier together with a
@@ -19,7 +20,7 @@ next action that a candidate sees. Other roles get their own actions from the sa
   whether the letter demands a payment. A dash means the combination cannot occur.
 - A fee demand alone gives at least the band set by the ruleset weights, so lower bands list no
   action for a fee.
-- 112 combinations, 41 of them reachable.
+- 128 combinations, 31 of them reachable.
 
 | Verification result | Band | Hard stop | Outcome | Action without a fee | Action with a fee | Note |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -55,6 +56,22 @@ next action that a candidate sees. Other roles get their own actions from the sa
 | `needs_confirmation` | critical | issuer_mismatch | Unverified (not reachable) | - | - | An issuer hard stop needs a mismatch. |
 | `needs_confirmation` | critical | blacklist_with_payment | Unverified | - | candidate-unverified-serious-payment | - |
 | `needs_confirmation` | critical | both | Unverified (not reachable) | - | - | An issuer hard stop needs a mismatch. |
+| `too_short` | low | none | Unverified | provide-full-letter | - | A fee demand alone already gives a higher band, so no action for a fee is listed. |
+| `too_short` | low | issuer_mismatch | Unverified (not reachable) | - | - | An issuer hard stop needs a mismatch. |
+| `too_short` | low | blacklist_with_payment | Unverified (not reachable) | - | - | A hard stop always gives the critical band. |
+| `too_short` | low | both | Unverified (not reachable) | - | - | An issuer hard stop needs a mismatch. |
+| `too_short` | medium | none | Unverified | provide-full-letter | - | A fee demand alone already gives a higher band, so no action for a fee is listed. |
+| `too_short` | medium | issuer_mismatch | Unverified (not reachable) | - | - | An issuer hard stop needs a mismatch. |
+| `too_short` | medium | blacklist_with_payment | Unverified (not reachable) | - | - | A hard stop always gives the critical band. |
+| `too_short` | medium | both | Unverified (not reachable) | - | - | An issuer hard stop needs a mismatch. |
+| `too_short` | high | none | Unverified | provide-full-letter | provide-full-letter | - |
+| `too_short` | high | issuer_mismatch | Unverified (not reachable) | - | - | An issuer hard stop needs a mismatch. |
+| `too_short` | high | blacklist_with_payment | Unverified (not reachable) | - | - | A hard stop always gives the critical band. |
+| `too_short` | high | both | Unverified (not reachable) | - | - | An issuer hard stop needs a mismatch. |
+| `too_short` | critical | none | Unverified | provide-full-letter | provide-full-letter | - |
+| `too_short` | critical | issuer_mismatch | Unverified (not reachable) | - | - | An issuer hard stop needs a mismatch. |
+| `too_short` | critical | blacklist_with_payment | Unverified | - | provide-full-letter | - |
+| `too_short` | critical | both | Unverified (not reachable) | - | - | An issuer hard stop needs a mismatch. |
 | `no_record` | low | none | Unverified | candidate-unverified-low | - | A fee demand alone already gives a higher band, so no action for a fee is listed. |
 | `no_record` | low | issuer_mismatch | Unverified (not reachable) | - | - | An issuer hard stop needs a mismatch. |
 | `no_record` | low | blacklist_with_payment | Unverified (not reachable) | - | - | A hard stop always gives the critical band. |
@@ -87,51 +104,51 @@ next action that a candidate sees. Other roles get their own actions from the sa
 | `template_known_domain` | critical | issuer_mismatch | Unverified (not reachable) | - | - | An issuer hard stop needs a mismatch. |
 | `template_known_domain` | critical | blacklist_with_payment | Unverified | - | candidate-unverified-serious-payment | - |
 | `template_known_domain` | critical | both | Unverified (not reachable) | - | - | An issuer hard stop needs a mismatch. |
-| `fields_differ` | low | none | Mismatch | candidate-mismatch | - | A mismatch without the issuer hard stop: only for a letter under four characters, which cannot be quoted. |
+| `fields_differ` | low | none | Mismatch (not reachable) | - | - | A mismatch only happens when the letter reaches the minimum analyzable length, so an issuer hard stop always fires. |
 | `fields_differ` | low | issuer_mismatch | Mismatch (not reachable) | - | - | A hard stop always gives the critical band. |
 | `fields_differ` | low | blacklist_with_payment | Mismatch (not reachable) | - | - | A hard stop always gives the critical band. |
 | `fields_differ` | low | both | Mismatch (not reachable) | - | - | A hard stop always gives the critical band. |
-| `fields_differ` | medium | none | Mismatch | candidate-mismatch | - | A mismatch without the issuer hard stop: only for a letter under four characters, which cannot be quoted. |
+| `fields_differ` | medium | none | Mismatch (not reachable) | - | - | A mismatch only happens when the letter reaches the minimum analyzable length, so an issuer hard stop always fires. |
 | `fields_differ` | medium | issuer_mismatch | Mismatch (not reachable) | - | - | A hard stop always gives the critical band. |
 | `fields_differ` | medium | blacklist_with_payment | Mismatch (not reachable) | - | - | A hard stop always gives the critical band. |
 | `fields_differ` | medium | both | Mismatch (not reachable) | - | - | A hard stop always gives the critical band. |
-| `fields_differ` | high | none | Mismatch | candidate-mismatch | candidate-mismatch-payment | A mismatch without the issuer hard stop: only for a letter under four characters, which cannot be quoted. |
+| `fields_differ` | high | none | Mismatch (not reachable) | - | - | A mismatch only happens when the letter reaches the minimum analyzable length, so an issuer hard stop always fires. |
 | `fields_differ` | high | issuer_mismatch | Mismatch (not reachable) | - | - | A hard stop always gives the critical band. |
 | `fields_differ` | high | blacklist_with_payment | Mismatch (not reachable) | - | - | A hard stop always gives the critical band. |
 | `fields_differ` | high | both | Mismatch (not reachable) | - | - | A hard stop always gives the critical band. |
-| `fields_differ` | critical | none | Mismatch | candidate-mismatch | candidate-mismatch-payment | A mismatch without the issuer hard stop: only for a letter under four characters, which cannot be quoted. |
+| `fields_differ` | critical | none | Mismatch (not reachable) | - | - | A mismatch only happens when the letter reaches the minimum analyzable length, so an issuer hard stop always fires. |
 | `fields_differ` | critical | issuer_mismatch | Mismatch | candidate-mismatch | candidate-mismatch-payment | - |
-| `fields_differ` | critical | blacklist_with_payment | Mismatch | - | candidate-mismatch-payment | A mismatch without the issuer hard stop: only for a letter under four characters, which cannot be quoted. |
+| `fields_differ` | critical | blacklist_with_payment | Mismatch (not reachable) | - | - | A mismatch only happens when the letter reaches the minimum analyzable length, so an issuer hard stop always fires. |
 | `fields_differ` | critical | both | Mismatch | - | candidate-mismatch-payment | - |
-| `code_problem` | low | none | Mismatch | candidate-mismatch | - | A mismatch without the issuer hard stop: only for a letter under four characters, which cannot be quoted. |
+| `code_problem` | low | none | Mismatch (not reachable) | - | - | A mismatch only happens when the letter reaches the minimum analyzable length, so an issuer hard stop always fires. |
 | `code_problem` | low | issuer_mismatch | Mismatch (not reachable) | - | - | A hard stop always gives the critical band. |
 | `code_problem` | low | blacklist_with_payment | Mismatch (not reachable) | - | - | A hard stop always gives the critical band. |
 | `code_problem` | low | both | Mismatch (not reachable) | - | - | A hard stop always gives the critical band. |
-| `code_problem` | medium | none | Mismatch | candidate-mismatch | - | A mismatch without the issuer hard stop: only for a letter under four characters, which cannot be quoted. |
+| `code_problem` | medium | none | Mismatch (not reachable) | - | - | A mismatch only happens when the letter reaches the minimum analyzable length, so an issuer hard stop always fires. |
 | `code_problem` | medium | issuer_mismatch | Mismatch (not reachable) | - | - | A hard stop always gives the critical band. |
 | `code_problem` | medium | blacklist_with_payment | Mismatch (not reachable) | - | - | A hard stop always gives the critical band. |
 | `code_problem` | medium | both | Mismatch (not reachable) | - | - | A hard stop always gives the critical band. |
-| `code_problem` | high | none | Mismatch | candidate-mismatch | candidate-mismatch-payment | A mismatch without the issuer hard stop: only for a letter under four characters, which cannot be quoted. |
+| `code_problem` | high | none | Mismatch (not reachable) | - | - | A mismatch only happens when the letter reaches the minimum analyzable length, so an issuer hard stop always fires. |
 | `code_problem` | high | issuer_mismatch | Mismatch (not reachable) | - | - | A hard stop always gives the critical band. |
 | `code_problem` | high | blacklist_with_payment | Mismatch (not reachable) | - | - | A hard stop always gives the critical band. |
 | `code_problem` | high | both | Mismatch (not reachable) | - | - | A hard stop always gives the critical band. |
-| `code_problem` | critical | none | Mismatch | candidate-mismatch | candidate-mismatch-payment | A mismatch without the issuer hard stop: only for a letter under four characters, which cannot be quoted. |
+| `code_problem` | critical | none | Mismatch (not reachable) | - | - | A mismatch only happens when the letter reaches the minimum analyzable length, so an issuer hard stop always fires. |
 | `code_problem` | critical | issuer_mismatch | Mismatch | candidate-mismatch | candidate-mismatch-payment | - |
-| `code_problem` | critical | blacklist_with_payment | Mismatch | - | candidate-mismatch-payment | A mismatch without the issuer hard stop: only for a letter under four characters, which cannot be quoted. |
+| `code_problem` | critical | blacklist_with_payment | Mismatch (not reachable) | - | - | A mismatch only happens when the letter reaches the minimum analyzable length, so an issuer hard stop always fires. |
 | `code_problem` | critical | both | Mismatch | - | candidate-mismatch-payment | - |
-| `impersonation` | low | none | Mismatch | candidate-mismatch | - | A mismatch without the issuer hard stop: only for a letter under four characters, which cannot be quoted. |
+| `impersonation` | low | none | Mismatch (not reachable) | - | - | A mismatch only happens when the letter reaches the minimum analyzable length, so an issuer hard stop always fires. |
 | `impersonation` | low | issuer_mismatch | Mismatch (not reachable) | - | - | A hard stop always gives the critical band. |
 | `impersonation` | low | blacklist_with_payment | Mismatch (not reachable) | - | - | A hard stop always gives the critical band. |
 | `impersonation` | low | both | Mismatch (not reachable) | - | - | A hard stop always gives the critical band. |
-| `impersonation` | medium | none | Mismatch | candidate-mismatch | - | A mismatch without the issuer hard stop: only for a letter under four characters, which cannot be quoted. |
+| `impersonation` | medium | none | Mismatch (not reachable) | - | - | A mismatch only happens when the letter reaches the minimum analyzable length, so an issuer hard stop always fires. |
 | `impersonation` | medium | issuer_mismatch | Mismatch (not reachable) | - | - | A hard stop always gives the critical band. |
 | `impersonation` | medium | blacklist_with_payment | Mismatch (not reachable) | - | - | A hard stop always gives the critical band. |
 | `impersonation` | medium | both | Mismatch (not reachable) | - | - | A hard stop always gives the critical band. |
-| `impersonation` | high | none | Mismatch | candidate-mismatch | candidate-mismatch-payment | A mismatch without the issuer hard stop: only for a letter under four characters, which cannot be quoted. |
+| `impersonation` | high | none | Mismatch (not reachable) | - | - | A mismatch only happens when the letter reaches the minimum analyzable length, so an issuer hard stop always fires. |
 | `impersonation` | high | issuer_mismatch | Mismatch (not reachable) | - | - | A hard stop always gives the critical band. |
 | `impersonation` | high | blacklist_with_payment | Mismatch (not reachable) | - | - | A hard stop always gives the critical band. |
 | `impersonation` | high | both | Mismatch (not reachable) | - | - | A hard stop always gives the critical band. |
-| `impersonation` | critical | none | Mismatch | candidate-mismatch | candidate-mismatch-payment | A mismatch without the issuer hard stop: only for a letter under four characters, which cannot be quoted. |
+| `impersonation` | critical | none | Mismatch (not reachable) | - | - | A mismatch only happens when the letter reaches the minimum analyzable length, so an issuer hard stop always fires. |
 | `impersonation` | critical | issuer_mismatch | Mismatch | candidate-mismatch | candidate-mismatch-payment | - |
-| `impersonation` | critical | blacklist_with_payment | Mismatch | - | candidate-mismatch-payment | A mismatch without the issuer hard stop: only for a letter under four characters, which cannot be quoted. |
+| `impersonation` | critical | blacklist_with_payment | Mismatch (not reachable) | - | - | A mismatch only happens when the letter reaches the minimum analyzable length, so an issuer hard stop always fires. |
 | `impersonation` | critical | both | Mismatch | - | candidate-mismatch-payment | - |

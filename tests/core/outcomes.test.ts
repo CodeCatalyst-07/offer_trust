@@ -64,17 +64,19 @@ describe('the outcome table', () => {
     const kindOf = (reasons: readonly string[]): string =>
       reasons.includes('matched')
         ? 'matched'
-        : reasons.includes('needs_confirmation')
-          ? 'needs_confirmation'
-          : reasons.includes('impersonation')
-            ? 'impersonation'
-            : reasons.some((r) => r.startsWith('code_'))
-              ? 'code_problem'
-              : reasons.includes('fields_differ')
-                ? 'fields_differ'
-                : reasons.includes('template_known_domain')
-                  ? 'template_known_domain'
-                  : 'no_record';
+        : reasons.includes('too_short')
+          ? 'too_short'
+          : reasons.includes('needs_confirmation')
+            ? 'needs_confirmation'
+            : reasons.includes('impersonation')
+              ? 'impersonation'
+              : reasons.some((r) => r.startsWith('code_'))
+                ? 'code_problem'
+                : reasons.includes('fields_differ')
+                  ? 'fields_differ'
+                  : reasons.includes('template_known_domain')
+                    ? 'template_known_domain'
+                    : 'no_record';
     for (const f of fixtures) {
       const result = analyzeFixture(f, fixtures);
       const stops = result.hardStops.map((h) => h.id);

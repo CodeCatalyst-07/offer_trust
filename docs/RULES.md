@@ -93,4 +93,5 @@ A "benign" list holds wording that cancels a match in the same sentence, for exa
 - Countries with an expected currency: 10 groups, 33 names
 - A deadline within 48 hours counts as pressure.
 - Pay components may differ from the total by up to 2% before we mention it.
+- Letters shorter than 200 normalized characters are Unverified (`too_short`) and never Mismatch.
 - A difference from the issuer record in a field read with low confidence needs the user to confirm it first. It is "unverified", not a mismatch, until confirmed.

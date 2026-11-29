@@ -37,6 +37,7 @@ export const VERIFICATION_REASONS = [
   'template_known_domain',
   'no_record',
   'needs_confirmation',
+  'too_short',
 ] as const;
 export const verificationReasonSchema = z.enum(VERIFICATION_REASONS);
 export type VerificationReason = z.infer<typeof verificationReasonSchema>;

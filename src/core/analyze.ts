@@ -1,4 +1,11 @@
-import type { AnalysisResult, Flag, OfferFields, ReceivedVia, Role } from '../shared/index.js';
+import type {
+  AnalysisResult,
+  Flag,
+  OfferFields,
+  ReceivedVia,
+  Role,
+  VerificationResult,
+} from '../shared/index.js';
 import { decideAction } from './actions/index.js';
 import {
   duplicateFlags,
@@ -74,19 +81,22 @@ function domainsOf(input: AnalyzeInput): string[] {
 export function analyzeOffer(input: AnalyzeInput, deps: AnalyzeDeps): AnalysisResult {
   const ruleset = deps.ruleset ?? RULESET;
   const normalized = normalizeText(input.text);
+  const analyzable = normalized.text.length >= ruleset.thresholds.minAnalyzableChars;
   const eligible = normalized.text.length >= ruleset.thresholds.minTemplateChars;
 
-  const verification = verifyOffer({
-    fields: input.fields,
-    skeletonHash: eligible ? skeletonHash(normalized.text, input.fields) : '',
-    skeletonEligible: eligible,
-    senderDomain: senderDomainOf(input.fields.senderEmail),
-    issuerRecord: input.issuerRecord,
-    templates: input.registeredTemplates ?? [],
-    pepper: deps.pepper,
-    confirmBeforeMismatch: ruleset.verification.confirmBeforeMismatch,
-    confirmedFields: new Set(input.confirmedFields ?? []),
-  });
+  const verification: VerificationResult = analyzable
+    ? verifyOffer({
+        fields: input.fields,
+        skeletonHash: eligible ? skeletonHash(normalized.text, input.fields) : '',
+        skeletonEligible: eligible,
+        senderDomain: senderDomainOf(input.fields.senderEmail),
+        issuerRecord: input.issuerRecord,
+        templates: input.registeredTemplates ?? [],
+        pepper: deps.pepper,
+        confirmBeforeMismatch: ruleset.verification.confirmBeforeMismatch,
+        confirmedFields: new Set(input.confirmedFields ?? []),
+      })
+    : { status: 'unverified', reasons: ['too_short'], diffs: [] };
   const trusted =
     verification.status === 'verified' ||
     (verification.status === 'unverified' &&
@@ -133,6 +143,7 @@ export function analyzeOffer(input: AnalyzeInput, deps: AnalyzeDeps): AnalysisRe
     ownOrganisationLetter: input.ownOrganisationLetter ?? false,
     claimsLackEvidence: llm.dropped > 0,
     needsConfirmation: verification.reasons.includes('needs_confirmation'),
+    tooShort: !analyzable,
   });
   if (!action.ok) throw new Error(action.error);
 

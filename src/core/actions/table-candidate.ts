@@ -1,3 +1,4 @@
+import { ROLES } from '../../shared/index.js';
 import { ALL_BANDS, MILD, SERIOUS, type ActionRow } from './types.js';
 
 const OFFICIAL =
@@ -5,6 +6,15 @@ const OFFICIAL =
 
 /** What a candidate should do next. Rows are checked from the top. */
 export const CANDIDATE_ROWS: readonly ActionRow[] = [
+  {
+    id: 'provide-full-letter',
+    when: { role: ROLES, verification: 'unverified', tooShort: true },
+    headline: 'Provide the complete offer letter to verify it.',
+    steps: [
+      'This text is too short to verify against an issuer record.',
+      'Paste or upload the full letter from greeting to signature and try again.',
+    ],
+  },
   {
     id: 'candidate-mismatch-payment',
     when: { role: 'candidate', verification: 'mismatch', band: ALL_BANDS, paymentDemanded: true },

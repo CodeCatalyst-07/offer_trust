@@ -104,6 +104,8 @@ export const thresholdsSchema = z.strictObject({
   benignWindow: z.number().int().min(0).max(500),
   /** Letters shorter than this (normalized) are never matched as templates or near copies. */
   minTemplateChars: z.number().int().min(0),
+  /** Letters shorter than this (normalized) are Unverified (`too_short`) and never Mismatch. */
+  minAnalyzableChars: z.number().int().min(1),
 });
 
 export const CONFIRM_LEVELS = ['low', 'unknown'] as const;

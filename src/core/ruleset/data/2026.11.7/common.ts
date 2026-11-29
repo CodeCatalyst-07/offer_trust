@@ -68,4 +68,5 @@ export const THRESHOLDS = {
   maxEvidence: 3,
   benignWindow: 120,
   minTemplateChars: 200,
+  minAnalyzableChars: 200,
 } as const;
