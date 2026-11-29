@@ -1,51 +1,78 @@
-// npm run calibrate            prints the tuning set, the held-out set and the totals
-// npm run calibrate -- --tuning  prints and runs the tuning set only
+// npm run calibrate              prints the tuning sets and the first held-out set
+// npm run calibrate -- --tuning  prints and runs the tuning sets only
+// npm run calibrate -- --final   freezes the ruleset, then analyses held-out-2 for the first time
 //
-// Calibration on synthetic data shows that the rules are consistent with the letters written
-// to exercise them. It does not show how accurate they are on real letters.
+// All letters are synthetic and were written by the same author. Calibration on them shows that
+// the rules are consistent with the letters written to exercise them. It does not show how
+// accurate they are on real letters.
 //
-// Held-out fixtures must never be used to tune weights. In --tuning mode they are not analysed
-// at all. In the full run only their totals are printed, never per-letter detail.
+// Held-out letters must never be used to tune. Without --final, held-out-2 is not analysed at
+// all (analyzeFixture refuses). In every run only totals are printed for held-out letters, never
+// per-letter detail. --final writes fixtures/held-out-2.lock.json, which ties held-out-2 to the
+// ruleset as it is now. Editing the ruleset afterwards makes held-out-2 locked again, because it
+// has then been seen.
 import { RULESET } from '../../src/core/index.js';
 import {
   disagreements,
+  formatHeadline,
   formatRules,
-  formatSummary,
   perRule,
-  summarize,
+  reportSets,
   toRow,
   type Row,
 } from './calibration-metrics.js';
-import { analyzeFixture, loadFixtures } from './fixture-input.js';
+import {
+  analyzeFixture,
+  heldOut2Unlocked,
+  loadAllFixtures,
+  loadFixtures,
+  unlockHeldOut2,
+} from './fixture-input.js';
 
 const tuningOnly = process.argv.includes('--tuning');
+const final = process.argv.includes('--final');
+if (tuningOnly && final) throw new Error('Use --tuning or --final, not both.');
+
+if (final) {
+  if (heldOut2Unlocked()) {
+    throw new Error('held-out-2 is already unlocked for this ruleset. It is analysed only once.');
+  }
+  unlockHeldOut2();
+}
+
+const everything = loadAllFixtures();
 const all = loadFixtures();
 const ruleOf = (signal: string): string =>
   RULESET.signals.find((s) => s.id === signal)?.ruleId ?? signal;
+const rowsOf = (...groups: string[]): Row[] =>
+  all
+    .filter((f) => groups.includes(f.label.group ?? (f.label.heldOut ? 'held-out' : 'tuning')))
+    .map((f) => toRow(f, analyzeFixture(f, all)));
 
-const run = (heldOut: boolean): Row[] =>
-  all.filter((f) => f.label.heldOut === heldOut).map((f) => toRow(f, analyzeFixture(f, all)));
-
-function section(title: string, rows: readonly Row[]): void {
-  console.log(`\n== ${title} (${rows.length} letters) ==`);
-  console.log(formatSummary(summarize(rows)));
-  console.log(`\n${formatRules(perRule(rows, ruleOf))}`);
-}
-
+console.log(`Ruleset ${RULESET.version}`);
 console.log(
-  `Ruleset ${RULESET.version}${tuningOnly ? ' (tuning set only; held-out letters are not analysed)' : ''}`,
+  `${everything.length} letters on disk, ${all.length} analysed in this run${
+    all.length < everything.length ? ' (held-out-2 is locked and is not analysed)' : ''
+  }.`,
 );
+console.log('All letters are synthetic and written by the same author: these numbers show');
+console.log('internal consistency, not real-world accuracy.');
 
-const tuning = run(false);
-section('Tuning set', tuning);
+const tuning = rowsOf('tuning', 'tuning-2');
+console.log(`\n== Tuning sets: per rule ==\n${formatRules(perRule(tuning, ruleOf))}`);
 const notes = disagreements(tuning);
 console.log(
-  `\nLetters that disagree with their label (tuning set):\n${notes.length > 0 ? notes.map((n) => `  ${n}`).join('\n') : '  none'}`,
+  `\nLetters that disagree with their label (tuning sets):\n${notes.length > 0 ? notes.map((n) => `  ${n}`).join('\n') : '  none'}`,
 );
 
-if (!tuningOnly) {
-  const held = run(true);
-  section('Held-out set (totals only)', held);
-  section('Overall', [...tuning, ...held]);
-  console.log('\nHeld-out counts are small, so one letter moves a percentage a lot.');
+const rows = tuningOnly ? tuning : [...tuning, ...rowsOf('held-out', 'held-out-2')];
+console.log('\n== Headline numbers ==');
+for (const set of reportSets(rows)) {
+  if (set.rows.length === 0) {
+    console.log(`\n${set.name}: not analysed`);
+    continue;
+  }
+  console.log(`\n${formatHeadline(set.name, set.rows)}`);
 }
+if (!tuningOnly)
+  console.log('\nHeld-out counts are small, so one letter moves a percentage a lot.');

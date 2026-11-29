@@ -1,5 +1,5 @@
 import type { AnalysisResult, RiskBand } from '../../src/shared/index.js';
-import type { Fixture, Klass } from '../lib/fixture-label.js';
+import { groupOf, type Fixture, type Group, type Klass } from '../lib/fixture-label.js';
 
 // Pure arithmetic over analysis results and fixture labels. No I/O, so it is unit-tested.
 
@@ -13,6 +13,7 @@ export interface Row {
   readonly id: string;
   readonly klass: Klass;
   readonly heldOut: boolean;
+  readonly group: Group;
   readonly intended: readonly string[];
   readonly fired: readonly string[];
   readonly band: RiskBand;
@@ -26,6 +27,7 @@ export function toRow(fixture: Fixture, result: AnalysisResult): Row {
     id: fixture.label.id,
     klass: fixture.label.klass,
     heldOut: fixture.label.heldOut,
+    group: groupOf(fixture.label),
     intended: fixture.label.intendedSignals,
     fired: [...new Set(result.flags.map((f) => f.id))],
     band: result.band,
@@ -146,4 +148,101 @@ export function formatSummary(s: Summary): string {
     `Genuine letters at medium or above: ${s.genuineAtMedium}/${s.genuine} = ${pct(s.falsePositiveRate)} (target <= 5%: ${mark(met.falsePositives)})`,
     `Fakes at high or above:             ${s.fakesAtHigh}/${s.fakes} = ${pct(s.recallAtHigh)} (target >= 80%: ${mark(met.recall)})`,
   ].join('\n');
+}
+
+/** A count out of a total, with its 95% Wilson score interval. */
+export interface Ratio {
+  readonly k: number;
+  readonly n: number;
+  readonly rate: number | null;
+  readonly low: number | null;
+  readonly high: number | null;
+}
+
+const Z95 = 1.959964;
+
+/**
+ * The 95% Wilson score interval for `k` successes out of `n`. Unlike the plain normal interval it
+ * stays inside 0 to 1 and behaves sensibly for small counts and for rates near 0% or 100%.
+ */
+export function wilson(k: number, n: number): { low: number; high: number } | null {
+  if (n === 0) return null;
+  const p = k / n;
+  const z2 = Z95 * Z95;
+  const centre = (p + z2 / (2 * n)) / (1 + z2 / n);
+  const half = (Z95 * Math.sqrt((p * (1 - p)) / n + z2 / (4 * n * n))) / (1 + z2 / n);
+  return { low: Math.max(0, centre - half), high: Math.min(1, centre + half) };
+}
+
+export const ratio95 = (k: number, n: number): Ratio => {
+  const interval = wilson(k, n);
+  return {
+    k,
+    n,
+    rate: n === 0 ? null : k / n,
+    low: interval?.low ?? null,
+    high: interval?.high ?? null,
+  };
+};
+
+/** The three headline numbers for a set of letters. */
+export interface Headline {
+  /** Genuine letters at medium or above. Lower is better. */
+  readonly genuineAtMedium: Ratio;
+  /** Fakes at medium or above. */
+  readonly fakesAtMedium: Ratio;
+  /** Fakes at high or above. */
+  readonly fakesAtHigh: Ratio;
+}
+
+export function headline(rows: readonly Row[]): Headline {
+  const genuine = rows.filter((r) => r.klass === 'genuine');
+  const fakes = rows.filter((r) => r.klass === 'fake');
+  const count = (list: readonly Row[], floor: RiskBand): number =>
+    list.filter((r) => atLeast(r.band, floor)).length;
+  return {
+    genuineAtMedium: ratio95(count(genuine, 'medium'), genuine.length),
+    fakesAtMedium: ratio95(count(fakes, 'medium'), fakes.length),
+    fakesAtHigh: ratio95(count(fakes, 'high'), fakes.length),
+  };
+}
+
+/** The targets, stated once. They are never reworded to fit a result. */
+export const HEADLINE_TARGETS = {
+  genuineAtMedium: { text: '<= 5%', test: (rate: number) => rate <= 0.05 },
+  fakesAtMedium: { text: '>= 90%', test: (rate: number) => rate >= 0.9 },
+  fakesAtHigh: { text: '>= 80%', test: (rate: number) => rate >= 0.8 },
+} as const;
+
+const interval = (r: Ratio): string =>
+  r.low === null || r.high === null ? 'n/a' : `${pct(r.low)} to ${pct(r.high)}`;
+
+function line(label: string, r: Ratio, target: keyof typeof HEADLINE_TARGETS): string {
+  const t = HEADLINE_TARGETS[target];
+  const verdict = r.rate === null ? 'no letters' : t.test(r.rate) ? 'met' : 'NOT met';
+  return `  ${label.padEnd(34)}${`${r.k}/${r.n}`.padStart(7)}  ${pct(r.rate).padStart(7)}  95% Wilson ${interval(r).padEnd(16)} target ${t.text}: ${verdict}`;
+}
+
+/** One block of text for a named set of letters. */
+export function formatHeadline(name: string, rows: readonly Row[]): string {
+  const h = headline(rows);
+  return [
+    `${name} (${rows.length} letters)`,
+    line('genuine at medium or above', h.genuineAtMedium, 'genuineAtMedium'),
+    line('fakes at MEDIUM or above', h.fakesAtMedium, 'fakesAtMedium'),
+    line('fakes at HIGH or above', h.fakesAtHigh, 'fakesAtHigh'),
+  ].join('\n');
+}
+
+/** Rows grouped the way the report presents them. `held-out-2` is empty until it is unlocked. */
+export function reportSets(rows: readonly Row[]): { name: string; rows: Row[] }[] {
+  const of = (...groups: Group[]): Row[] => rows.filter((r) => groups.includes(r.group));
+  return [
+    { name: 'Tuning (letters 1 to 50 and tuning-2)', rows: of('tuning', 'tuning-2') },
+    { name: '  of which the first tuning letters', rows: of('tuning') },
+    { name: '  of which tuning-2', rows: of('tuning-2') },
+    { name: 'Held-out (the first ten)', rows: of('held-out') },
+    { name: 'Held-out-2', rows: of('held-out-2') },
+    { name: 'Overall', rows: [...rows] },
+  ];
 }

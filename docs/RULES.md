@@ -11,6 +11,9 @@ explanation, but it never decides a score on its own.
 > **What the calibration numbers mean.** The synthetic letters used to tune these weights were
 > written by the same people who wrote the rules. Calibration on synthetic data shows that the
 > rules are consistent with themselves. It does not show how accurate they are on real letters.
+>
+> All the letters are synthetic and were written by the same author. The calibration numbers
+> show internal consistency, not real-world accuracy.
 
 ## How the score works
 

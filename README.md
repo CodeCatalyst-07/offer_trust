@@ -36,10 +36,10 @@ Rows marked **In progress** have a tested engine in `src/core` but no route or s
 | ----------------------------------------------------------- | -------------------------------------- | ---------------------------------------------------------- |
 | Ten rules, a versioned ruleset and plain-language wording   | `src/core/rules`, `src/core/ruleset`   | `tests/core/rules-*.test.ts`, `tests/core/ruleset.test.ts` |
 | Score, bands, hard stops and a next-best-action table       | `src/core/scoring`, `src/core/actions` | `tests/core/scoring.test.ts`, `tests/core/actions.test.ts` |
-| 50 synthetic letters, golden tests and a calibration report | `fixtures/`, `scripts/`                | `tests/core/fixtures.test.ts`                              |
+| 86 synthetic letters, golden tests and a calibration report | `fixtures/`, `scripts/`                | `tests/core/fixtures.test.ts`                              |
 | Rules document generated from the data                      | `docs/RULES.md`                        | `tests/core/rules-doc.test.ts`                             |
 
-Calibration on synthetic data shows that the rules are consistent with themselves. It does not show how accurate they are on real letters. See `docs/RULES.md` and `docs/adr/0004-explainable-scoring.md`.
+Calibration on synthetic data shows that the rules are consistent with themselves. It does not show how accurate they are on real letters. **All the letters are synthetic and were written by the same author, so the calibration numbers show internal consistency, not real-world accuracy.** See `docs/RULES.md`, `docs/OUTCOMES.md` and `docs/adr/0004-explainable-scoring.md`.
 
 ### Done in Phase 2.0 (foundation only)
 
@@ -88,7 +88,9 @@ npm test                 # unit and component tests
 npm run test:coverage    # with coverage thresholds
 npm run check            # lint + typecheck + test + build, same as CI
 npm run secrets:scan     # local gitleaks scan (brew install gitleaks)
-npm run calibrate        # per-rule precision and recall on the synthetic letters (add -- --tuning to skip held-out)
+npm run calibrate        # per-rule precision and recall, and headline numbers with 95% Wilson intervals (add -- --tuning to skip held-out)
+npm run test:perf        # wall-clock timing tests; not part of `npm run check`
+npm run docs:outcomes    # regenerate docs/OUTCOMES.md
 npm run fixtures         # regenerate fixtures/ from scripts/lib/fixtures (deterministic)
 npm run docs:rules       # regenerate docs/RULES.md from the ruleset
 
@@ -116,7 +118,7 @@ src/server/       Hono app: config, app, middleware, routes, auth
 src/web/          React app (Vite)
 scripts/          grant-role and local dev wiring
 tests/            Mirrors src/ (server, web, shared, core, llm) plus deploy, lint, scripts
-fixtures/         50 synthetic letters and their labels (reserved domains only)
+fixtures/         86 synthetic letters and their labels (reserved domains only)
 docs/             ARCHITECTURE, SECURITY, RULES (generated), ADRs
 ```
 

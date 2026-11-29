@@ -3,11 +3,16 @@ import {
   atLeast,
   disagreements,
   formatRules,
+  formatHeadline,
   formatSummary,
+  headline,
   meetsTargets,
   perRule,
+  ratio95,
+  reportSets,
   summarize,
   toRow,
+  wilson,
   type Row,
 } from '../../scripts/dev/calibration-metrics.js';
 import type { Fixture } from '../../scripts/lib/fixture-label.js';
@@ -17,6 +22,7 @@ const row = (over: Partial<Row>): Row => ({
   id: 'r',
   klass: 'fake',
   heldOut: false,
+  group: 'tuning',
   intended: [],
   fired: [],
   band: 'low',
@@ -52,6 +58,7 @@ describe('toRow', () => {
       id: '001-x',
       klass: 'genuine',
       heldOut: true,
+      group: 'held-out',
       intended: ['a'],
       fired: ['a', 'b'],
       band: 'medium',
@@ -198,5 +205,73 @@ describe('formatting', () => {
     });
     expect(text).toContain('1/20 = 5.0% (target <= 5%: met)');
     expect(text).toContain('13/20 = 65.0% (target >= 80%: NOT met)');
+  });
+});
+
+describe('wilson', () => {
+  it('gives the 95% Wilson score interval', () => {
+    const near = (actual: number | undefined, want: number): void => {
+      expect(actual ?? Number.NaN).toBeCloseTo(want, 3);
+    };
+    near(wilson(0, 15)?.low, 0);
+    near(wilson(0, 15)?.high, 0.2039);
+    near(wilson(1, 30)?.low, 0.0059);
+    near(wilson(1, 30)?.high, 0.1667);
+    near(wilson(18, 24)?.low, 0.551);
+    near(wilson(18, 24)?.high, 0.88);
+  });
+  it('stays inside 0 and 1, and has no interval for no letters', () => {
+    expect(wilson(5, 5)?.high).toBeLessThanOrEqual(1);
+    expect(wilson(0, 5)?.low).toBeGreaterThanOrEqual(0);
+    expect(wilson(0, 0)).toBeNull();
+    expect(ratio95(0, 0)).toEqual({ k: 0, n: 0, rate: null, low: null, high: null });
+    expect(ratio95(1, 4)).toMatchObject({ k: 1, n: 4, rate: 0.25 });
+  });
+});
+describe('headline', () => {
+  const rows = [
+    row({ klass: 'genuine', band: 'low' }),
+    row({ klass: 'genuine', band: 'medium' }),
+    row({ klass: 'fake', band: 'high' }),
+    row({ klass: 'fake', band: 'medium' }),
+    row({ klass: 'fake', band: 'low' }),
+    row({ klass: 'duplicate', band: 'critical' }),
+  ];
+  it('counts genuine at medium and fakes at medium and at high, separately', () => {
+    const h = headline(rows);
+    expect([h.genuineAtMedium.k, h.genuineAtMedium.n]).toEqual([1, 2]);
+    expect([h.fakesAtMedium.k, h.fakesAtMedium.n]).toEqual([2, 3]);
+    expect([h.fakesAtHigh.k, h.fakesAtHigh.n]).toEqual([1, 3]);
+  });
+  it('states each target and whether it was met, with the interval', () => {
+    const text = formatHeadline('A set', rows);
+    expect(text).toContain('A set (6 letters)');
+    expect(text).toContain('target <= 5%: NOT met');
+    expect(text).toContain('target >= 90%: NOT met');
+    expect(text).toContain('target >= 80%: NOT met');
+    expect(text).toContain('95% Wilson');
+    const good = formatHeadline('Good', [
+      ...Array.from({ length: 40 }, () => row({ klass: 'genuine', band: 'low' })),
+      ...Array.from({ length: 10 }, () => row({ klass: 'fake', band: 'critical' })),
+    ]);
+    expect(good.match(/: met/gu)).toHaveLength(3);
+    expect(formatHeadline('Empty', [])).toContain('no letters');
+  });
+  it('groups rows into the sets of the report', () => {
+    const mixed = [
+      row({ id: 'a', group: 'tuning' }),
+      row({ id: 'b', group: 'tuning-2' }),
+      row({ id: 'c', group: 'held-out' }),
+      row({ id: 'd', group: 'held-out-2' }),
+    ];
+    const sets = Object.fromEntries(
+      reportSets(mixed).map((s) => [s.name.trim(), s.rows.map((r) => r.id)]),
+    );
+    expect(sets['Tuning (letters 1 to 50 and tuning-2)']).toEqual(['a', 'b']);
+    expect(sets['of which the first tuning letters']).toEqual(['a']);
+    expect(sets['of which tuning-2']).toEqual(['b']);
+    expect(sets['Held-out (the first ten)']).toEqual(['c']);
+    expect(sets['Held-out-2']).toEqual(['d']);
+    expect(sets.Overall).toEqual(['a', 'b', 'c', 'd']);
   });
 });

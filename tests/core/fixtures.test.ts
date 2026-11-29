@@ -28,8 +28,11 @@ import { analysisResultSchema, flagSchema } from '../../src/shared/index.js';
 
 /** Every letter, for checks about the set itself. Reading a letter is not analysing it. */
 const fixtures = loadAllFixtures();
-/** The letters that may be analysed now. held-out-2 stays out until the ruleset is frozen. */
-const analyzable = loadFixtures();
+/**
+ * The letters whose labels the tests assert. held-out-2 is never in this set, even after the
+ * ruleset is frozen: a miss on a held-out letter is a result to report, not a failing test.
+ */
+const analyzable = loadFixtures().filter((f) => f.label.group !== 'held-out-2');
 
 describe('the fixture set', () => {
   const count = (pick: (f: (typeof fixtures)[number]) => boolean): number =>
