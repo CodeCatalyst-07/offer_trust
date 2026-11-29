@@ -17,11 +17,38 @@ export {
   type KnownDocumentSummary,
 } from './duplicates/index.js';
 export {
+  displayDomain,
+  emailAddress,
   extractIdentifiers,
   identifierHash,
+  maskEmail,
+  maskPhone,
+  normalizeIdentifier,
+  senderDomainOf,
   type Identifier,
+  type IdentifierError,
+  type IdentifierErrorKind,
   type IdentifierKind,
+  type NormalizedIdentifier,
 } from './identifiers.js';
+export {
+  hashIdentifier,
+  hashIdentifierWithKid,
+  keyedHash,
+  lookupDigests,
+  validatePepperSet,
+  type KeyedDigest,
+  type PepperError,
+  type PepperErrorKind,
+  type PepperSet,
+} from './keyed-hash.js';
+export {
+  isValidLuhn,
+  isValidVerhoeff,
+  redactSensitive,
+  type RedactOptions,
+  type RedactResult,
+} from './redact.js';
 export { evidenceHolds, evidenceSource, makeFlag, resolveEvidence } from './flags.js';
 export {
   formatIssuerCode,

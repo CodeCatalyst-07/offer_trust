@@ -5,6 +5,7 @@ export * from './api.js';
 export * from './assert.js';
 export * from './credentials.js';
 export * from './flag.js';
+export * from './identifiers.js';
 export * from './offer-fields.js';
 export * from './result.js';
 export * from './role.js';
