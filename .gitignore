@@ -1,0 +1,24 @@
+# Secrets and credentials: never commit
+*-firebase-adminsdk-*.json
+serviceAccount*.json
+*.pem
+*.key
+.env*
+!.env.example
+
+# Dependencies and build output
+node_modules/
+dist/
+coverage/
+.vercel/
+*.tsbuildinfo
+
+# Firebase emulator and tooling
+.firebase/
+firebase-debug.log
+firestore-debug.log
+ui-debug.log
+
+# OS and editor
+.DS_Store
+.idea/
