@@ -5,10 +5,11 @@ import {
   SHORTENERS,
   THRESHOLDS,
   VERIFICATION,
-} from './data/2026.11.3/common.js';
-import { EN } from './data/2026.11.3/en.js';
-import { HI } from './data/2026.11.3/hi.js';
-import { SIGNALS } from './data/2026.11.3/signals.js';
+} from './data/2026.11.4/common.js';
+import { COUNTRY_CURRENCIES } from './data/2026.11.4/countries.js';
+import { EN } from './data/2026.11.4/en.js';
+import { HI } from './data/2026.11.4/hi.js';
+import { SIGNALS } from './data/2026.11.4/signals.js';
 import { LIST_NAMES, parseRuleset, type Ruleset } from './schema.js';
 
 /** The raw, unvalidated data of the current ruleset. */
@@ -24,6 +25,7 @@ export function ruleSource(): unknown {
     scoring: SCORING,
     thresholds: THRESHOLDS,
     verification: VERIFICATION,
+    countryCurrencies: COUNTRY_CURRENCIES,
   };
 }
 

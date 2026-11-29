@@ -116,6 +116,24 @@ export const verificationPolicySchema = z.strictObject({
     .refine((levels) => new Set(levels).size === levels.length, 'levels must be unique'),
 });
 
+const currencyCode = z.string().regex(/^[A-Z]{3}$/u);
+
+export const countryCurrencySchema = z.strictObject({
+  /** Names and codes a letter may use for the country, normalized (lowercase, single spaces). */
+  names: z
+    .array(
+      z
+        .string()
+        .min(2)
+        .max(40)
+        .refine((n) => n === normalizeText(n).text, 'names must be normalized'),
+    )
+    .min(1),
+  /** Currencies that are normal for the country. */
+  currencies: z.array(currencyCode).min(1),
+});
+export type CountryCurrency = z.infer<typeof countryCurrencySchema>;
+
 export const rulesetSchema = z
   .strictObject({
     version: z.string().regex(/^\d{4}\.\d{1,2}\.\d{1,2}$/u),
@@ -126,11 +144,16 @@ export const rulesetSchema = z
     scoring: scoringSchema,
     thresholds: thresholdsSchema,
     verification: verificationPolicySchema,
+    countryCurrencies: z.array(countryCurrencySchema).min(1),
   })
   .refine(
     (r) => new Set(r.signals.map((s) => s.id)).size === r.signals.length,
     'signal ids must be unique',
   )
+  .refine((r) => {
+    const names = r.countryCurrencies.flatMap((c) => c.names);
+    return new Set(names).size === names.length;
+  }, 'a country name may appear only once')
   .refine(
     (r) => LIST_NAMES.every((name) => (r.lists[name]?.en?.phrases.length ?? 0) > 0),
     'every list needs English phrases',

@@ -81,8 +81,9 @@ function componentsSum(ctx: RuleContext): Flag[] {
 /** The currency is not one that is normal for the country. */
 function currencyCountry(ctx: RuleContext): Flag[] {
   const { country, currency } = ctx.fields;
-  if (country === undefined || currency === undefined || !isKnownCurrency(currency)) return [];
-  const expected = expectedCurrencies(country);
+  if (country === undefined || currency === undefined || !isKnownCurrency(ctx.ruleset, currency))
+    return [];
+  const expected = expectedCurrencies(ctx.ruleset, country);
   if (expected === null || expected.includes(currency.trim().toUpperCase())) return [];
   return raise(ctx, 'currency_country_mismatch', [
     ...field(ctx, 'country'),

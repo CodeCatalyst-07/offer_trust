@@ -328,10 +328,10 @@ describe('inconsistencies', () => {
   });
 
   it('knows its small country table', () => {
-    expect(expectedCurrencies(' UAE ')).toEqual(['AED']);
-    expect(expectedCurrencies('nowhere')).toBeNull();
-    expect(isKnownCurrency(' eur ')).toBe(true);
-    expect(isKnownCurrency('xyz')).toBe(false);
+    expect(expectedCurrencies(RULESET, ' UAE ')).toEqual(['AED']);
+    expect(expectedCurrencies(RULESET, 'nowhere')).toBeNull();
+    expect(isKnownCurrency(RULESET, ' eur ')).toBe(true);
+    expect(isKnownCurrency(RULESET, 'xyz')).toBe(false);
   });
 });
 
