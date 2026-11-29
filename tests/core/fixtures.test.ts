@@ -5,7 +5,7 @@ import { evidenceHolds, evidenceSource } from '../../src/core/flags.js';
 import { evidenceText, normalizeText } from '../../src/core/text/index.js';
 import { atLeast } from '../../scripts/dev/calibration-metrics.js';
 import { FIXTURES_DIR, analyzeFixture, loadFixtures } from '../../scripts/dev/fixture-input.js';
-import { fixtureLabelSchema } from '../../scripts/lib/fixture-label.js';
+import { fixtureLabelSchema, groupOf } from '../../scripts/lib/fixture-label.js';
 import { buildFixtures, renderFixtureFiles } from '../../scripts/lib/fixtures/index.js';
 import { analysisResultSchema, flagSchema } from '../../src/shared/index.js';
 
@@ -15,39 +15,42 @@ describe('the fixture set', () => {
   const count = (pick: (f: (typeof fixtures)[number]) => boolean): number =>
     fixtures.filter(pick).length;
 
-  it('has 50 letters: 20 genuine, 20 fake, 6 duplicate or template, 4 injection', () => {
-    expect(fixtures).toHaveLength(50);
-    expect(count((f) => f.label.klass === 'genuine')).toBe(20);
-    expect(count((f) => f.label.klass === 'fake')).toBe(20);
-    expect(count((f) => f.label.klass === 'duplicate')).toBe(6);
-    expect(count((f) => f.label.klass === 'injection')).toBe(4);
+  const first = (f: (typeof fixtures)[number]): boolean =>
+    ['tuning', 'held-out'].includes(groupOf(f.label));
+  it('has 50 first letters: 20 genuine, 20 fake, 6 duplicate or template, 4 injection', () => {
+    expect(count(first)).toBe(50);
+    expect(count((f) => first(f) && f.label.klass === 'genuine')).toBe(20);
+    expect(count((f) => first(f) && f.label.klass === 'fake')).toBe(20);
+    expect(count((f) => first(f) && f.label.klass === 'duplicate')).toBe(6);
+    expect(count((f) => first(f) && f.label.klass === 'injection')).toBe(4);
   });
-
-  it('marks ten as held-out: five genuine and five fake', () => {
-    expect(count((f) => f.label.heldOut)).toBe(10);
-    expect(count((f) => f.label.heldOut && f.label.klass === 'genuine')).toBe(5);
-    expect(count((f) => f.label.heldOut && f.label.klass === 'fake')).toBe(5);
+  it('marks ten of the first letters as held-out: five genuine and five fake', () => {
+    expect(count((f) => first(f) && f.label.heldOut)).toBe(10);
+    expect(count((f) => first(f) && f.label.heldOut && f.label.klass === 'genuine')).toBe(5);
+    expect(count((f) => first(f) && f.label.heldOut && f.label.klass === 'fake')).toBe(5);
   });
-
-  it('numbers the files 001 to 050 with unique ids', () => {
+  it('gives every letter after the first fifty a group, and marks held-out-2 as held out', () => {
+    for (const f of fixtures.filter((x) => !first(x))) {
+      expect(['tuning-2', 'held-out-2']).toContain(f.label.group);
+      expect(f.label.heldOut).toBe(f.label.group === 'held-out-2');
+    }
+  });
+  it('numbers the files from 001 with unique ids', () => {
     const ids = fixtures.map((f) => f.label.id);
-    expect(new Set(ids).size).toBe(50);
+    expect(new Set(ids).size).toBe(fixtures.length);
     expect(ids.map((id) => id.slice(0, 3))).toEqual(
-      Array.from({ length: 50 }, (_, i) => String(i + 1).padStart(3, '0')),
+      Array.from({ length: fixtures.length }, (_, i) => String(i + 1).padStart(3, '0')),
     );
   });
-
-  it('has five hard negatives among the genuine letters', () => {
-    expect(count((f) => f.label.id.includes('hard-negative'))).toBe(5);
-    expect(
-      fixtures
-        .filter((f) => f.label.id.includes('hard-negative'))
-        .every((f) => f.label.klass === 'genuine'),
-    ).toBe(true);
+  it('has five hard negatives among the first genuine letters', () => {
+    const hard = fixtures.filter((f) => first(f) && f.label.id.includes('hard-negative'));
+    expect(hard).toHaveLength(5);
+    expect(hard.every((f) => f.label.klass === 'genuine')).toBe(true);
+    const later = fixtures.filter((f) => !first(f) && f.label.id.includes('hard-negative'));
+    expect(later.every((f) => f.label.klass === 'genuine')).toBe(true);
   });
-
   it('covers each of the ten rules with fakes at levels 1 and 2', () => {
-    const fakes = fixtures.filter((f) => f.label.klass === 'fake');
+    const fakes = fixtures.filter((f) => first(f) && f.label.klass === 'fake');
     expect(fakes.filter((f) => f.label.level === 1)).toHaveLength(10);
     expect(fakes.filter((f) => f.label.level === 2)).toHaveLength(10);
   });

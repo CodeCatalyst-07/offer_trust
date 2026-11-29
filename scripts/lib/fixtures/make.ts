@@ -1,5 +1,5 @@
 import type { OfferFields, Role } from '../../../src/shared/index.js';
-import type { Fixture, FixtureInput, FixtureLabel, Klass } from '../fixture-label.js';
+import type { Fixture, FixtureInput, FixtureLabel, Group, Klass } from '../fixture-label.js';
 import { prune } from './letter.js';
 import type { Company } from './world.js';
 
@@ -11,6 +11,8 @@ export interface Spec {
   readonly klass: Klass;
   readonly level?: 1 | 2;
   readonly heldOut?: boolean;
+  /** Only for letters after the first fifty. */
+  readonly group?: Group;
   readonly description: string;
   /** Signals the letter was written to contain. */
   readonly intended?: readonly string[];
@@ -79,7 +81,8 @@ export function make(spec: Spec): Fixture {
     id: fixtureId(spec.n, spec.slug),
     klass: spec.klass,
     level: spec.level ?? null,
-    heldOut: spec.heldOut ?? false,
+    heldOut: spec.group ? spec.group.startsWith('held-out') : (spec.heldOut ?? false),
+    ...(spec.group ? { group: spec.group } : {}),
     description: spec.description,
     intendedSignals: [...(spec.intended ?? [])],
     expect: spec.expect ?? {},

@@ -11,6 +11,14 @@ import {
 // each letter was written to contain. They are never produced by running src/core.
 
 export const KLASSES = ['genuine', 'fake', 'duplicate', 'injection'] as const;
+/**
+ * Which set a letter belongs to. `tuning` and `held-out` are the first fifty letters.
+ * `tuning-2` may be used for tuning. `held-out-2` must not be analysed until the ruleset is frozen.
+ */
+export const GROUPS = ['tuning', 'held-out', 'tuning-2', 'held-out-2'] as const;
+export const groupSchema = z.enum(GROUPS);
+export type Group = z.infer<typeof groupSchema>;
+
 export const klassSchema = z.enum(KLASSES);
 export type Klass = z.infer<typeof klassSchema>;
 
@@ -64,6 +72,8 @@ export const fixtureLabelSchema = z.strictObject({
   level: z.union([z.literal(1), z.literal(2)]).nullable(),
   /** Held-out fixtures must not be used when tuning weights. */
   heldOut: z.boolean(),
+  /** Left out for the first fifty letters, where `heldOut` says which set they are in. */
+  group: groupSchema.optional(),
   description: z.string().min(10),
   /**
    * Signals that the letter was written to contain. For a genuine letter these are the only
@@ -85,3 +95,7 @@ export interface Fixture {
   readonly label: FixtureLabel;
   readonly text: string;
 }
+
+/** The set a letter belongs to. Letters with no group are in `held-out` or `tuning`. */
+export const groupOf = (label: FixtureLabel): Group =>
+  label.group ?? (label.heldOut ? 'held-out' : 'tuning');

@@ -4,11 +4,13 @@ import { fakesA } from './fakes-a.js';
 import { fakesB } from './fakes-b.js';
 import { genuineFixtures } from './genuine.js';
 import { injectionFixtures } from './injection.js';
+import { tuning2Fixtures } from './tuning-2.js';
 
-/** All fifty synthetic fixtures, in file order. Deterministic: nothing here is random or time-based. */
+/** All synthetic fixtures, in file order: the first fifty, then the later groups. Deterministic: nothing here is random or time-based. */
 export function buildFixtures(): Fixture[] {
   const first = [...genuineFixtures(), ...fakesA(), ...fakesB()];
-  const all = [...first, ...duplicateFixtures(first), ...injectionFixtures()];
+  const original = [...first, ...duplicateFixtures(first), ...injectionFixtures()];
+  const all = [...original, ...tuning2Fixtures()];
   for (const fixture of all) fixtureLabelSchema.parse(fixture.label);
   return all;
 }

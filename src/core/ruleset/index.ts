@@ -5,10 +5,10 @@ import {
   SHORTENERS,
   THRESHOLDS,
   VERIFICATION,
-} from './data/2026.11.2/common.js';
-import { EN } from './data/2026.11.2/en.js';
-import { HI } from './data/2026.11.2/hi.js';
-import { SIGNALS } from './data/2026.11.2/signals.js';
+} from './data/2026.11.3/common.js';
+import { EN } from './data/2026.11.3/en.js';
+import { HI } from './data/2026.11.3/hi.js';
+import { SIGNALS } from './data/2026.11.3/signals.js';
 import { LIST_NAMES, parseRuleset, type Ruleset } from './schema.js';
 
 /** The raw, unvalidated data of the current ruleset. */

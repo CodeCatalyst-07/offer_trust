@@ -18,9 +18,9 @@ import { gradeLevel, verdictWordsIn } from './helpers/readability.js';
 const source = (): Record<string, unknown> =>
   structuredClone(ruleSource()) as Record<string, unknown>;
 
-describe('the 2026.11.2 ruleset', () => {
+describe('the 2026.11.3 ruleset', () => {
   it('validates and carries its version', () => {
-    expect(RULESET.version).toBe('2026.11.2');
+    expect(RULESET.version).toBe('2026.11.3');
     expect(RULESET.signals.length).toBeGreaterThanOrEqual(25);
   });
 
@@ -274,7 +274,7 @@ describe('renderRulesDoc', () => {
 
   it('lists every signal with its weight', () => {
     for (const s of RULESET.signals) expect(doc).toContain(`\`${s.id}\``);
-    expect(doc).toContain('Ruleset version: **2026.11.2**');
+    expect(doc).toContain('Ruleset version: **2026.11.3**');
   });
 
   it('says that synthetic calibration proves consistency, not accuracy', () => {

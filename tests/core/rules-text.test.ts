@@ -53,7 +53,9 @@ describe('payment demand', () => {
   it('is cancelled by benign cues in the same sentence', () => {
     for (const text of [
       'There is no registration fee and we do not charge candidates at any stage.',
-      'Your laptop will be provided by the company, and any relocation deposit is reimbursed.',
+      'The company will pay the relocation charges and the laptop deposit directly.',
+      'The employer will cover the onboarding fee as well.',
+      'The company will bear the training fee.',
       'The training fee is covered at no cost to you.',
       'आपसे कोई शुल्क नहीं लिया जाएगा, पंजीकरण शुल्क कंपनी देगी।',
     ]) {
@@ -61,12 +63,24 @@ describe('payment demand', () => {
     }
   });
 
+  it('is not cancelled by wording about money coming back, or by who sends a receipt', () => {
+    for (const text of [
+      'Pay the registration fee today. It is refundable after joining.',
+      'Pay the registration fee today and it is refundable after joining.',
+      'Pay the security deposit now and it will be returned after joining.',
+      'The registration fee must be paid by Friday and will be reimbursed with your first salary.',
+      'Pay the processing fee today; a receipt will be provided by the company.',
+      'कृपया पंजीकरण शुल्क जमा करें, इसकी प्रतिपूर्ति बाद में होगी।',
+    ]) {
+      expect(ids(paymentDemand, text), text).toEqual(['payment_demand']);
+    }
+  });
   it('is not cancelled by a benign cue in another sentence', () => {
-    const text = 'Pay the security deposit today. Your laptop will be provided by the company.';
+    const text = 'Pay the security deposit today. The company will pay for your laptop.';
     expect(ids(paymentDemand, text)).toEqual(['payment_demand']);
   });
 
-  it('ignores a letter that mentions reimbursement of a laptop', () => {
+  it('ignores a letter that mentions reimbursement of a laptop, when no fee is asked for', () => {
     expect(
       ids(
         paymentDemand,

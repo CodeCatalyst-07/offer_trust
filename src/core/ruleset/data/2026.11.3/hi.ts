@@ -17,7 +17,7 @@ export const HI: Readonly<Partial<Record<ListName, KeywordList>>> = {
     patterns: [],
   },
   payment_benign: {
-    phrases: ['कोई शुल्क नहीं', 'निःशुल्क', 'प्रतिपूर्ति'],
+    phrases: ['कोई शुल्क नहीं', 'निःशुल्क'],
     patterns: [],
   },
   check_overpayment: {

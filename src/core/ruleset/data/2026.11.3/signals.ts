@@ -29,7 +29,7 @@ export const SIGNALS: readonly Signal[] = [
     weight: 0.6,
     severity: 'high',
     falsePositiveNote:
-      'Wording about costs the employer covers ("reimbursed", "at no cost to you") is excluded, but unusual phrasing can still match.',
+      'Wording that says the employer pays ("company will pay", "at no cost to you") is excluded. "Reimbursed" and "refundable" do not cancel a match, so an honest letter that asks for a deposit and promises it back is flagged.',
   },
   {
     id: 'fake_check_overpayment',
