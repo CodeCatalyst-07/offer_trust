@@ -6,7 +6,9 @@
 
 ## Status
 
-This repository is at **Phase 2.0: walking skeleton**. The foundation is built and tested: sign-in, role claims, a token-verified API, an accessible shell and design system, CI and deploy configuration. **None of the product features exist yet.** The table below says exactly what is planned and what is not.
+This repository is at **Phase 2.1a: offer check engine**, on top of the Phase 2.0 foundation (sign-in, role claims, a token-verified API, an accessible shell and design system, CI and deploy configuration).
+
+The new part is a pure engine in `src/core` that **explains risk signals in an offer letter and verifies it against issuer records**. It has no routes and no screens yet, so **no product feature can be used from the website**. The table below says exactly what is in progress and what is only planned.
 
 ## The problem
 
@@ -14,19 +16,30 @@ This repository is at **Phase 2.0: walking skeleton**. The foundation is built a
 
 ### Problem statement coverage
 
-Every feature row is **Planned**. Nothing in this table is built yet.
+Rows marked **In progress** have a tested engine in `src/core` but no route or screen. Rows marked **Planned** are not built.
 
-| Problem statement clause                       | Feature                                                    | Where                                           | Test    | Status  |
-| ---------------------------------------------- | ---------------------------------------------------------- | ----------------------------------------------- | ------- | ------- |
-| Upload recruitment offer information           | Offer upload and intake form                               | `/check`, `/company` (placeholders), `src/core` | Planned | Planned |
-| Verify offer information                       | Verification of an offer against issuer records and checks | `src/core`, `/company`                          | Planned | Planned |
-| Access offer information                       | Role-based access to verified offers                       | `src/server/routes`, `/check`                   | Planned | Planned |
-| Detect fake offer letters                      | Rules-first authenticity checks, assistant for explanation | `src/core`, `src/llm`                           | Planned | Planned |
-| Detect duplicate offer letters                 | Fingerprinting and duplicate matching                      | `src/core`                                      | Planned | Planned |
-| Consent-based sharing of verified compensation | Grant, scope and withdraw consent                          | `/consent`, `src/core`                          | Planned | Planned |
-| Fraud reporting                                | Report a suspicious offer with evidence                    | `/check`, `/moderation`                         | Planned | Planned |
-| Blacklist backed by verified evidence          | Moderated, evidence-linked public registry                 | `/registry`, `/moderation`                      | Planned | Planned |
-| Transparent, accountable ecosystem             | Audit trail and visible decisions                          | `src/server`, `/registry`                       | Planned | Planned |
+| Problem statement clause                       | Feature                                                                               | Where                                                 | Test                              | Status      |
+| ---------------------------------------------- | ------------------------------------------------------------------------------------- | ----------------------------------------------------- | --------------------------------- | ----------- |
+| Upload recruitment offer information           | Offer upload and intake form                                                          | `/check`, `/company` (placeholders), `src/core`       | Planned                           | Planned     |
+| Verify offer information                       | Verifies a letter against the issuer's record and registered templates                | `src/core/verification`, `src/core/issuer-code`       | `tests/core/verification.test.ts` | In progress |
+| Access offer information                       | Role-based access to verified offers                                                  | `src/server/routes`, `/check`                         | Planned                           | Planned     |
+| Detect fake offer letters                      | Explains risk signals with quotes from the letter (rules first, a model only phrases) | `src/core/rules`, `src/core/scoring`, `docs/RULES.md` | `tests/core/fixtures.test.ts`     | In progress |
+| Detect duplicate offer letters                 | Fingerprints, near-duplicate matching and template-kit findings                       | `src/core/duplicates`, `src/core/similarity`          | `tests/core/duplicates.test.ts`   | In progress |
+| Consent-based sharing of verified compensation | Grant, scope and withdraw consent                                                     | `/consent`, `src/core`                                | Planned                           | Planned     |
+| Fraud reporting                                | Report a suspicious offer with evidence                                               | `/check`, `/moderation`                               | Planned                           | Planned     |
+| Blacklist backed by verified evidence          | Moderated, evidence-linked public registry                                            | `/registry`, `/moderation`                            | Planned                           | Planned     |
+| Transparent, accountable ecosystem             | Audit trail and visible decisions                                                     | `src/server`, `/registry`                             | Planned                           | Planned     |
+
+### In progress in Phase 2.1a (engine only, no routes or screens)
+
+| Built                                                       | Where                                  | Test                                                       |
+| ----------------------------------------------------------- | -------------------------------------- | ---------------------------------------------------------- |
+| Ten rules, a versioned ruleset and plain-language wording   | `src/core/rules`, `src/core/ruleset`   | `tests/core/rules-*.test.ts`, `tests/core/ruleset.test.ts` |
+| Score, bands, hard stops and a next-best-action table       | `src/core/scoring`, `src/core/actions` | `tests/core/scoring.test.ts`, `tests/core/actions.test.ts` |
+| 50 synthetic letters, golden tests and a calibration report | `fixtures/`, `scripts/`                | `tests/core/fixtures.test.ts`                              |
+| Rules document generated from the data                      | `docs/RULES.md`                        | `tests/core/rules-doc.test.ts`                             |
+
+Calibration on synthetic data shows that the rules are consistent with themselves. It does not show how accurate they are on real letters. See `docs/RULES.md` and `docs/adr/0004-explainable-scoring.md`.
 
 ### Done in Phase 2.0 (foundation only)
 
@@ -75,6 +88,9 @@ npm test                 # unit and component tests
 npm run test:coverage    # with coverage thresholds
 npm run check            # lint + typecheck + test + build, same as CI
 npm run secrets:scan     # local gitleaks scan (brew install gitleaks)
+npm run calibrate        # per-rule precision and recall on the synthetic letters (add -- --tuning to skip held-out)
+npm run fixtures         # regenerate fixtures/ from scripts/lib/fixtures (deterministic)
+npm run docs:rules       # regenerate docs/RULES.md from the ruleset
 
 # 5. Give an account a role (admin only). The user must then refresh their session.
 npm run grant-role -- someone@example.com moderator
@@ -94,13 +110,14 @@ Web and API share one origin, so there is no CORS to configure and no cookies ar
 ```
 api/index.ts      Vercel entry only (wraps the server app)
 src/shared/       zod schemas, Role, Result helper. No I/O.
-src/core/         Pure domain logic (empty for now). Imports only shared.
+src/core/         Offer check engine: pure and deterministic. Imports only shared (and tldts).
 src/llm/          LLM provider layer (empty for now). Imports shared and core.
 src/server/       Hono app: config, app, middleware, routes, auth
 src/web/          React app (Vite)
 scripts/          grant-role and local dev wiring
 tests/            Mirrors src/ (server, web, shared, core, llm) plus deploy, lint, scripts
-docs/             ARCHITECTURE, SECURITY, ADRs
+fixtures/         50 synthetic letters and their labels (reserved domains only)
+docs/             ARCHITECTURE, SECURITY, RULES (generated), ADRs
 ```
 
 Read `docs/ARCHITECTURE.md` for the dependency rules and how they are enforced.

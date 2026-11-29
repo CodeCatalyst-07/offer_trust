@@ -1,0 +1,34 @@
+{
+  "id": "024-fake-fee-laptop-deposit",
+  "klass": "fake",
+  "level": 2,
+  "heldOut": true,
+  "description": "A \"refundable\" laptop deposit before the equipment is sent.",
+  "intendedSignals": [
+    "payment_demand"
+  ],
+  "expect": {
+    "minBand": "high"
+  },
+  "input": {
+    "role": "candidate",
+    "receivedVia": "email",
+    "fields": {
+      "candidateName": "Dev Patel",
+      "companyName": "Initech Software Ltd",
+      "companyWebsite": "https://www.initech.test",
+      "roleTitle": "Backend Developer",
+      "country": "India",
+      "currency": "INR",
+      "registeredAddress": "77 Hill Street, Hyderabad 500001",
+      "registrationNumber": "U72900TG2010PLC000303",
+      "baseSalary": 1000000,
+      "offerDate": "2026-03-01",
+      "joiningDate": "2026-03-31",
+      "acceptanceDeadline": "2026-03-24",
+      "signatoryName": "R. Menon",
+      "signatoryTitle": "Head of Talent",
+      "senderEmail": "talent@initech.test"
+    }
+  }
+}

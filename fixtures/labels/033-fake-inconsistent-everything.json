@@ -1,0 +1,50 @@
+{
+  "id": "033-fake-inconsistent-everything",
+  "klass": "fake",
+  "level": 1,
+  "heldOut": true,
+  "description": "A wrong weekday, joining before the offer, pay that does not add up and a dollar salary in India.",
+  "intendedSignals": [
+    "weekday_date_mismatch",
+    "joining_before_offer",
+    "pay_components_sum",
+    "currency_country_mismatch"
+  ],
+  "expect": {
+    "minBand": "high"
+  },
+  "input": {
+    "role": "candidate",
+    "receivedVia": "email",
+    "fields": {
+      "candidateName": "Meera Iyer",
+      "companyName": "Hooli Cloud Inc",
+      "companyWebsite": "https://www.hooli.test",
+      "roleTitle": "Analyst",
+      "country": "India",
+      "currency": "USD",
+      "registeredAddress": "200 Congress Ave, Austin, TX 78701",
+      "registrationNumber": "TX-0800001",
+      "baseSalary": 120000,
+      "offerDate": "2026-03-02",
+      "joiningDate": "2026-02-20",
+      "acceptanceDeadline": "2026-03-24",
+      "signatoryName": "R. Menon",
+      "signatoryTitle": "Head of Talent",
+      "payComponents": [
+        {
+          "name": "Base",
+          "amount": 10000,
+          "period": "monthly"
+        },
+        {
+          "name": "Allowance",
+          "amount": 2000,
+          "period": "monthly"
+        }
+      ],
+      "totalCompensation": 150000,
+      "senderEmail": "recruiting@hooli.test"
+    }
+  }
+}

@@ -1,0 +1,33 @@
+{
+  "id": "006-genuine-onboarding-documents",
+  "klass": "genuine",
+  "level": null,
+  "heldOut": false,
+  "description": "Asks for ID and bank details, but only for the first day and after joining.",
+  "intendedSignals": [],
+  "expect": {
+    "maxBand": "low",
+    "verification": "unverified"
+  },
+  "input": {
+    "role": "candidate",
+    "receivedVia": "email",
+    "fields": {
+      "candidateName": "Arjun Nair",
+      "companyName": "Globex Systems Pvt Ltd",
+      "companyWebsite": "https://www.globex.test",
+      "roleTitle": "Support Engineer",
+      "country": "India",
+      "currency": "INR",
+      "registeredAddress": "18 Lake View, Bengaluru 560001",
+      "registrationNumber": "U72200KA2012PTC000202",
+      "baseSalary": 480000,
+      "offerDate": "2026-02-24",
+      "joiningDate": "2026-03-26",
+      "acceptanceDeadline": "2026-03-24",
+      "signatoryName": "R. Menon",
+      "signatoryTitle": "Head of Talent",
+      "senderEmail": "hr@globex.test"
+    }
+  }
+}

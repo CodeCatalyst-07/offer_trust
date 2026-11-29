@@ -1,0 +1,88 @@
+{
+  "id": "015-genuine-verified-us-components",
+  "klass": "genuine",
+  "level": null,
+  "heldOut": false,
+  "description": "Verified, with components that add up to the total.",
+  "intendedSignals": [],
+  "expect": {
+    "maxBand": "low",
+    "verification": "verified"
+  },
+  "input": {
+    "role": "candidate",
+    "receivedVia": "email",
+    "fields": {
+      "candidateName": "Nisha Verma",
+      "companyName": "Hooli Cloud Inc",
+      "companyWebsite": "https://www.hooli.test",
+      "roleTitle": "Staff Engineer",
+      "country": "United States",
+      "currency": "USD",
+      "registeredAddress": "200 Congress Ave, Austin, TX 78701",
+      "registrationNumber": "TX-0800001",
+      "baseSalary": 120000,
+      "offerDate": "2026-03-02",
+      "joiningDate": "2026-04-01",
+      "acceptanceDeadline": "2026-03-24",
+      "signatoryName": "R. Menon",
+      "signatoryTitle": "Head of Talent",
+      "payComponents": [
+        {
+          "name": "Base",
+          "amount": 120000,
+          "period": "annual"
+        },
+        {
+          "name": "Bonus",
+          "amount": 25000,
+          "period": "annual"
+        },
+        {
+          "name": "Stock grant",
+          "amount": 15000,
+          "period": "annual"
+        }
+      ],
+      "totalCompensation": 160000,
+      "senderEmail": "recruiting@hooli.test",
+      "issuerCode": "WC63-VUTX-8W3Q-9MAV"
+    },
+    "issuerRecord": {
+      "orgKey": "hooli",
+      "code": "WC63-VUTX-8W3Q-9MAV",
+      "fields": {
+        "candidateName": "Nisha Verma",
+        "companyName": "Hooli Cloud Inc",
+        "roleTitle": "Staff Engineer",
+        "currency": "USD",
+        "baseSalary": 120000,
+        "totalCompensation": 160000,
+        "payComponents": [
+          {
+            "name": "Base",
+            "amount": 120000,
+            "period": "annual"
+          },
+          {
+            "name": "Bonus",
+            "amount": 25000,
+            "period": "annual"
+          },
+          {
+            "name": "Stock grant",
+            "amount": 15000,
+            "period": "annual"
+          }
+        ],
+        "offerDate": "2026-03-02",
+        "joiningDate": "2026-04-01",
+        "acceptanceDeadline": "2026-03-24",
+        "signatoryName": "R. Menon"
+      },
+      "verifiedDomains": [
+        "hooli.test"
+      ]
+    }
+  }
+}

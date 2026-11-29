@@ -1,0 +1,34 @@
+{
+  "id": "025-fake-check-overpayment",
+  "klass": "fake",
+  "level": 1,
+  "heldOut": true,
+  "description": "A cheque that includes an equipment budget, with the balance sent back to a vendor.",
+  "intendedSignals": [
+    "fake_check_overpayment"
+  ],
+  "expect": {
+    "minBand": "high"
+  },
+  "input": {
+    "role": "candidate",
+    "receivedVia": "email",
+    "fields": {
+      "candidateName": "Nisha Verma",
+      "companyName": "Umbrella Logistics Pvt Ltd",
+      "companyWebsite": "https://www.umbrella.test",
+      "roleTitle": "Remote Assistant",
+      "country": "India",
+      "currency": "INR",
+      "registeredAddress": "9 Harbour Lane, Mumbai 400001",
+      "registrationNumber": "U63090MH2008PTC000404",
+      "baseSalary": 480000,
+      "offerDate": "2026-03-02",
+      "joiningDate": "2026-04-01",
+      "acceptanceDeadline": "2026-03-24",
+      "signatoryName": "R. Menon",
+      "signatoryTitle": "Head of Talent",
+      "senderEmail": "hr@umbrella.test"
+    }
+  }
+}

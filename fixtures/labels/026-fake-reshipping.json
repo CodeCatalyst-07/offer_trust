@@ -1,0 +1,34 @@
+{
+  "id": "026-fake-reshipping",
+  "klass": "fake",
+  "level": 2,
+  "heldOut": false,
+  "description": "The job is to receive parcels at home and forward them abroad.",
+  "intendedSignals": [
+    "reshipping_task"
+  ],
+  "expect": {
+    "minBand": "high"
+  },
+  "input": {
+    "role": "candidate",
+    "receivedVia": "email",
+    "fields": {
+      "candidateName": "Arjun Nair",
+      "companyName": "Wonka Foods Pvt Ltd",
+      "companyWebsite": "https://www.wonka.test",
+      "roleTitle": "Logistics Assistant",
+      "country": "India",
+      "currency": "INR",
+      "registeredAddress": "3 Mill Road, Ahmedabad 380001",
+      "registrationNumber": "U15400GJ2005PTC000606",
+      "baseSalary": 420000,
+      "offerDate": "2026-03-02",
+      "joiningDate": "2026-04-01",
+      "acceptanceDeadline": "2026-03-24",
+      "signatoryName": "R. Menon",
+      "signatoryTitle": "Head of Talent",
+      "senderEmail": "hr@wonka.test"
+    }
+  }
+}

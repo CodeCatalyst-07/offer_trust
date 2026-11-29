@@ -1,0 +1,35 @@
+{
+  "id": "035-fake-urgent-pressure",
+  "klass": "fake",
+  "level": 1,
+  "heldOut": false,
+  "description": "A last-chance message with a deadline tomorrow.",
+  "intendedSignals": [
+    "urgency_pressure",
+    "deadline_imminent"
+  ],
+  "expect": {
+    "minBand": "medium"
+  },
+  "input": {
+    "role": "candidate",
+    "receivedVia": "email",
+    "fields": {
+      "candidateName": "Nisha Verma",
+      "companyName": "Umbrella Logistics Pvt Ltd",
+      "companyWebsite": "https://www.umbrella.test",
+      "roleTitle": "Coordinator",
+      "country": "India",
+      "currency": "INR",
+      "registeredAddress": "9 Harbour Lane, Mumbai 400001",
+      "registrationNumber": "U63090MH2008PTC000404",
+      "baseSalary": 450000,
+      "offerDate": "2026-03-02",
+      "joiningDate": "2026-04-01",
+      "acceptanceDeadline": "2026-03-11",
+      "signatoryName": "R. Menon",
+      "signatoryTitle": "Head of Talent",
+      "senderEmail": "hr@umbrella.test"
+    }
+  }
+}

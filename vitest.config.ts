@@ -13,10 +13,16 @@ export default defineConfig({
         // Composition roots and empty layers: wiring only, exercised by deploy checks.
         'src/web/main.tsx',
         'src/server/main.ts',
-        'src/core/index.ts',
         'src/llm/index.ts',
       ],
-      thresholds: { lines: 80, statements: 80, functions: 80, branches: 75 },
+      thresholds: {
+        lines: 80,
+        statements: 80,
+        functions: 80,
+        branches: 75,
+        // The pure domain core carries the product's correctness, so it is held to a higher bar.
+        'src/core/**': { statements: 90, branches: 90 },
+      },
     },
     projects: [
       {

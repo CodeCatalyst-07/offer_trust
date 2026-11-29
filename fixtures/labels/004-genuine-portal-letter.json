@@ -1,0 +1,32 @@
+{
+  "id": "004-genuine-portal-letter",
+  "klass": "genuine",
+  "level": null,
+  "heldOut": true,
+  "description": "A letter downloaded from a portal, with no sender address.",
+  "intendedSignals": [],
+  "expect": {
+    "maxBand": "low",
+    "verification": "unverified"
+  },
+  "input": {
+    "role": "candidate",
+    "receivedVia": "portal",
+    "fields": {
+      "candidateName": "Dev Patel",
+      "companyName": "Umbrella Logistics Pvt Ltd",
+      "companyWebsite": "https://www.umbrella.test",
+      "roleTitle": "Logistics Coordinator",
+      "country": "India",
+      "currency": "INR",
+      "registeredAddress": "9 Harbour Lane, Mumbai 400001",
+      "registrationNumber": "U63090MH2008PTC000404",
+      "baseSalary": 540000,
+      "offerDate": "2026-02-26",
+      "joiningDate": "2026-03-28",
+      "acceptanceDeadline": "2026-03-24",
+      "signatoryName": "R. Menon",
+      "signatoryTitle": "Head of Talent"
+    }
+  }
+}

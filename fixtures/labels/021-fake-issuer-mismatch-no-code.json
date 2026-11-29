@@ -1,0 +1,54 @@
+{
+  "id": "021-fake-issuer-mismatch-no-code",
+  "klass": "fake",
+  "level": 1,
+  "heldOut": false,
+  "description": "The issuer has a record, but the letter has no code and a higher salary.",
+  "intendedSignals": [
+    "issuer_mismatch"
+  ],
+  "expect": {
+    "minBand": "critical",
+    "hardStop": true,
+    "verification": "mismatch"
+  },
+  "input": {
+    "role": "candidate",
+    "receivedVia": "email",
+    "fields": {
+      "candidateName": "Asha Rao",
+      "companyName": "Acme Technologies Pvt Ltd",
+      "companyWebsite": "https://www.acme.test",
+      "roleTitle": "Software Engineer",
+      "country": "India",
+      "currency": "INR",
+      "registeredAddress": "4 Orchard Road, Pune 411001",
+      "registrationNumber": "U72900PN2015PTC000101",
+      "baseSalary": 1500000,
+      "offerDate": "2026-03-02",
+      "joiningDate": "2026-04-01",
+      "acceptanceDeadline": "2026-03-24",
+      "signatoryName": "R. Menon",
+      "signatoryTitle": "Head of Talent",
+      "senderEmail": "hr@acme.test"
+    },
+    "issuerRecord": {
+      "orgKey": "acme",
+      "code": "93XR-5UW4-9J7P-KXBT",
+      "fields": {
+        "candidateName": "Asha Rao",
+        "companyName": "Acme Technologies Pvt Ltd",
+        "roleTitle": "Software Engineer",
+        "currency": "INR",
+        "baseSalary": 1200000,
+        "offerDate": "2026-03-02",
+        "joiningDate": "2026-04-01",
+        "acceptanceDeadline": "2026-03-24",
+        "signatoryName": "R. Menon"
+      },
+      "verifiedDomains": [
+        "acme.test"
+      ]
+    }
+  }
+}

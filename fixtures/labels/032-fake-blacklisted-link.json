@@ -1,0 +1,55 @@
+{
+  "id": "032-fake-blacklisted-link",
+  "klass": "fake",
+  "level": 2,
+  "heldOut": false,
+  "description": "A link to a blacklisted site. Entries that are under review or cleared must be ignored.",
+  "intendedSignals": [
+    "registry_blacklisted",
+    "link_domain_differs"
+  ],
+  "expect": {
+    "minBand": "high"
+  },
+  "input": {
+    "role": "candidate",
+    "receivedVia": "email",
+    "fields": {
+      "candidateName": "Ravi Kumar",
+      "companyName": "Stark Robotics Pvt Ltd",
+      "companyWebsite": "https://www.stark.test",
+      "roleTitle": "Technician",
+      "country": "India",
+      "currency": "INR",
+      "registeredAddress": "51 Tower Block, Gurugram 122001",
+      "registrationNumber": "U29200HR2018PTC000707",
+      "baseSalary": 480000,
+      "offerDate": "2026-03-02",
+      "joiningDate": "2026-04-01",
+      "acceptanceDeadline": "2026-03-24",
+      "signatoryName": "R. Menon",
+      "signatoryTitle": "Head of Talent",
+      "senderEmail": "hr@stark.test",
+      "urls": [
+        "https://apply.fastjobs.test/form"
+      ]
+    },
+    "knownBad": [
+      {
+        "kind": "domain",
+        "value": "fastjobs.test",
+        "status": "blacklisted"
+      },
+      {
+        "kind": "domain",
+        "value": "reviewed-site.test",
+        "status": "under_review"
+      },
+      {
+        "kind": "domain",
+        "value": "cleared-site.test",
+        "status": "cleared"
+      }
+    ]
+  }
+}

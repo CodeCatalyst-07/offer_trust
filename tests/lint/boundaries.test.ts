@@ -59,6 +59,49 @@ describe('layer boundaries (shared <- core <- llm/server; web -> shared)', () =>
   });
 });
 
+describe('core purity (no clock, randomness, environment or network)', () => {
+  it.each([
+    ['Date.now', 'export const x = Date.now();'],
+    ['new Date() without an argument', 'export const x = new Date();'],
+    ['Date() called as a function', 'export const x = Date();'],
+    ['Date.parse', "export const x = Date.parse('2026-01-01');"],
+    ['Math.random', 'export const x = Math.random();'],
+    ['process.env', 'export const x = process.env.HOME;'],
+    ['fetch', "export const x = fetch('https://example.com');"],
+    ['performance.now', 'export const x = performance.now();'],
+    ['the crypto global', 'export const x = crypto.getRandomValues(new Uint8Array(1));'],
+    ['globalThis.process', 'export const x = globalThis.process;'],
+  ])('fails lint for %s in core', async (_label, code) => {
+    const found = await violations('src/core/fixture.ts', code);
+    expect(found.length).toBeGreaterThan(0);
+  });
+
+  it.each([
+    ['new Date(0) with an explicit argument', 'export const x = new Date(0);'],
+    ['Date.UTC', 'export const x = Date.UTC(2026, 0, 1);'],
+    ['an injected clock', 'export const f = (now: number) => now + 1;'],
+  ])('allows %s in core', async (_label, code) => {
+    expect(await violations('src/core/fixture.ts', code)).toEqual([]);
+  });
+
+  it('does not apply the clock rules outside core', async () => {
+    expect(await violations('src/server/fixture.ts', 'export const x = Date.now();')).toEqual([]);
+  });
+
+  it('allows node:crypto only in src/core/hash.ts', async () => {
+    const code = "import { createHash } from 'node:crypto';\nexport const x = createHash;";
+    expect(await violations('src/core/hash.ts', code)).toEqual([]);
+    const elsewhere = await violations('src/core/other.ts', code);
+    expect(elsewhere.some((v) => v.startsWith('no-restricted-imports'))).toBe(true);
+  });
+
+  it('still bans other Node built-ins in src/core/hash.ts', async () => {
+    const code = "import { readFileSync } from 'node:fs';\nexport const x = readFileSync;";
+    const found = await violations('src/core/hash.ts', code);
+    expect(found.some((v) => v.startsWith('no-restricted-imports'))).toBe(true);
+  });
+});
+
 describe('layer purity (banned packages)', () => {
   it.each([
     [

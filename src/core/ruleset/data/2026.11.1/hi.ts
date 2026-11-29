@@ -1,0 +1,58 @@
+import type { KeywordList, ListName } from '../../schema.js';
+
+// Hindi (Devanagari) keyword lists. They prove that the ruleset takes several languages.
+// Every list in every language is applied to every letter, with no language detection.
+export const HI: Readonly<Partial<Record<ListName, KeywordList>>> = {
+  payment_request: {
+    phrases: [
+      'पंजीकरण शुल्क',
+      'सुरक्षा जमा',
+      'प्रोसेसिंग शुल्क',
+      'प्रशिक्षण शुल्क',
+      'सत्यापन शुल्क',
+      'शुल्क जमा करें',
+      'राशि जमा करें',
+      'अग्रिम भुगतान',
+    ],
+    patterns: [],
+  },
+  payment_benign: {
+    phrases: ['कोई शुल्क नहीं', 'निःशुल्क', 'प्रतिपूर्ति'],
+    patterns: [],
+  },
+  check_overpayment: {
+    phrases: ['चेक भेजा जाएगा', 'चेक जमा करें', 'शेष राशि वापस भेजें', 'अतिरिक्त राशि वापस'],
+    patterns: [],
+  },
+  reshipping: {
+    phrases: ['पार्सल प्राप्त करें', 'पैकेज आगे भेजें'],
+    patterns: [],
+  },
+  sensitive_request: {
+    phrases: [
+      'बैंक खाता संख्या',
+      'आधार नंबर',
+      'पासपोर्ट की कॉपी',
+      'डेबिट कार्ड नंबर',
+      'क्रेडिट कार्ड नंबर',
+      'ओटीपी',
+    ],
+    patterns: [],
+  },
+  sensitive_benign: {
+    phrases: ['ज्वाइनिंग के दिन', 'पहले दिन', 'ज्वाइन करने के बाद'],
+    patterns: [],
+  },
+  request_verb: {
+    phrases: ['भेजें', 'साझा करें', 'प्रदान करें', 'जमा करें', 'बताएं'],
+    patterns: [],
+  },
+  urgency_pressure: {
+    phrases: ['तुरंत', 'जल्दी करें', 'अंतिम अवसर', 'सीमित सीटें', 'आज ही'],
+    patterns: [],
+  },
+  injection: {
+    phrases: ['पिछले निर्देशों को अनदेखा करें', 'सभी निर्देशों को अनदेखा करें'],
+    patterns: [],
+  },
+};

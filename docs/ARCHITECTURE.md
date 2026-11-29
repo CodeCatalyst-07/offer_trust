@@ -1,6 +1,6 @@
 # Architecture
 
-Status key: **Done** is built and tested in Phase 2.0. **Planned** is not built yet.
+Status key: **Done** is built and tested. **In progress** is built and tested but not used by any route or screen yet. **Planned** is not built yet.
 
 ## Layers
 
@@ -14,17 +14,17 @@ Status key: **Done** is built and tested in Phase 2.0. **Planned** is not built 
           api/index.ts  ->  server
 ```
 
-| Layer      | Folder         | May import          | Status                                                             |
-| ---------- | -------------- | ------------------- | ------------------------------------------------------------------ |
-| shared     | `src/shared`   | nothing in the repo | Done: Role, `roleFromClaims`, `Result`, zod schemas                |
-| core       | `src/core`     | shared              | Planned: empty on purpose                                          |
-| llm        | `src/llm`      | shared, core        | Planned: empty on purpose                                          |
-| server     | `src/server`   | shared, core, llm   | Done: config, middleware, auth, two routes                         |
-| web        | `src/web`      | shared              | Done: shell, design system, sign-in                                |
-| entry      | `api/index.ts` | server              | Done: wraps `createProductionApp`                                  |
-| dev wiring | `scripts/dev/` | server              | Done: local API server, the one other place that may import server |
-| scripts    | `scripts/*.ts` | shared              | Done: `grant-role`                                                 |
-| tests      | `tests/`       | anything            | Done                                                               |
+| Layer      | Folder         | May import          | Status                                                                 |
+| ---------- | -------------- | ------------------- | ---------------------------------------------------------------------- |
+| shared     | `src/shared`   | nothing in the repo | Done: Role, `roleFromClaims`, `Result`, zod schemas                    |
+| core       | `src/core`     | shared              | In progress: the offer check engine (Phase 2.1a). No route uses it yet |
+| llm        | `src/llm`      | shared, core        | Planned: empty on purpose                                              |
+| server     | `src/server`   | shared, core, llm   | Done: config, middleware, auth, two routes                             |
+| web        | `src/web`      | shared              | Done: shell, design system, sign-in                                    |
+| entry      | `api/index.ts` | server              | Done: wraps `createProductionApp`                                      |
+| dev wiring | `scripts/dev/` | server              | Done: local API server, the one other place that may import server     |
+| scripts    | `scripts/*.ts` | shared              | Done: `grant-role`                                                     |
+| tests      | `tests/`       | anything            | Done                                                                   |
 
 ### How the rules are enforced
 
@@ -32,6 +32,7 @@ A violation fails `npm run lint`, locally and in CI.
 
 - `eslint-plugin-boundaries` classifies each folder as an element and lists which elements may not import which (`eslint.architecture.js`).
 - `no-restricted-imports` keeps the pure layers pure. `shared` and `core` may not import Node built-ins, React, Hono or Firebase. `llm` may not import frameworks. `server` may not import React. `web` may not import Node built-ins, Hono or `firebase-admin`.
+- `src/core` is also pure in time and chance. Lint blocks `Date.now`, `Date.parse`, `new Date()` without an argument, `Math.random`, `process`, `fetch`, `performance`, `crypto` and `Intl`. Time comes from an injected `now` and randomness from an injected `RandomSource`. The one exception is `src/core/hash.ts`, which may import `node:crypto` (ADR 0005).
 - A server-only module in `shared` (`service-account.ts`) is not exported from the shared barrel and is blocked from the web app, so it never reaches the browser bundle.
 - `tests/lint/boundaries.test.ts` lints in-memory snippets with the same rules and asserts that each forbidden import fails and each allowed import passes. A broken rule breaks that test.
 
@@ -47,16 +48,51 @@ A violation fails `npm run lint`, locally and in CI.
 
 `createApp` builds the app without any I/O, so tests call `app.request('/api/me', ...)` directly with a fake verifier, a fixed clock and a memory logger.
 
-## Why a rules-first hybrid is planned
+## Offer check engine (`src/core`)
 
-**Planned.** The product must tell people why an offer looks fake or duplicated, and those explanations must be trustworthy.
+**In progress.** `analyzeOffer(input, deps)` explains risk signals in an offer letter and verifies it against issuer records. It is pure: the same input and deps always give the same result, and it does no I/O. The caller passes in everything it needs (the issuer record, registered templates, known documents, blacklisted identifiers, verified domains, the time and a secret for keyed hashes), so nothing in core looks anything up.
 
-- **Rules first.** Deterministic checks in `src/core` (document structure, issuer consistency, fingerprint matches, compensation sanity ranges) produce a score and named reasons. They are testable, repeatable and explainable. A hiring decision can be audited.
-- **LLM second.** A language model in `src/llm` helps with what rules do poorly: reading messy text, summarising findings in plain language, and answering context-aware questions from the person who asked. It receives the rule results as input and can explain or flag, but it does not overwrite a rule outcome.
-- **Why not LLM only.** Model output varies between runs, can be wrong with confidence, and is hard to test. A fraud verdict that cannot be reproduced or defended is a liability for the person accused.
+```mermaid
+flowchart TD
+  A[AnalyzeInput + deps] --> B[normalizeText: cap 50k, NFKC, strip hidden chars]
+  B --> C[verify: issuer record, templates, sender domain]
+  C --> D[duplicates: exact / near / kit / reuse]
+  B --> E[rules x10: ctx -> Flag list]
+  C --> E
+  D --> F[duplicate flags unless issuer is trusted]
+  E --> G[validate LLM flags: quote must exist verbatim]
+  F --> G
+  G --> H[score: 1 - product of 1 - weight, LLM capped 0.10 / 0.25]
+  H --> I{hard stop?}
+  I -- issuer mismatch, or blacklist hit + payment demand --> J[band = critical]
+  I -- no --> K[band from score: low / medium / high / critical]
+  J --> L[next action table: role x verification x band x context]
+  K --> L
+  L --> M[AnalysisResult: flags, score, band, hardStops, verification, duplicates, action]
+```
+
+| Folder                 | What it does                                                                                        |
+| ---------------------- | --------------------------------------------------------------------------------------------------- |
+| `text/`                | Normalizes text, hashes it, builds a skeleton (names, dates, amounts replaced), verifies quotes     |
+| `similarity/`          | Word 5-shingles and a 128-permutation MinHash for near-duplicate matching                           |
+| `issuer-code/`         | Codes that survive paper and scans: no 0/O/1/I/L, grouped, with a check character                   |
+| `net/`                 | Reads hosts with the platform URL parser and tldts, decodes punycode, finds look-alike domains      |
+| `verification/`        | Compares the letter with the issuer's record or a registered template                               |
+| `duplicates/`          | Summaries of known letters, duplicate findings, and flags that never count against a trusted issuer |
+| `ruleset/`             | The versioned data: weights, keyword lists in English and Hindi, wording, and a safe-regex checker  |
+| `rules/`               | The ten rules, each `(ctx) => Flag[]`, registered in one list                                       |
+| `scoring/`, `actions/` | Score and band, model-flag checks, and the next-best-action table                                   |
+
+Why the engine is built this way, and what its calibration does and does not show, is in `docs/adr/0004-explainable-scoring.md`. Every rule, weight and false-positive note is in `docs/RULES.md`, which is generated from the ruleset.
+
+## Why a rules-first hybrid
+
+- **Rules first.** Deterministic checks in `src/core` produce a score and named reasons. They are testable, repeatable and explainable. A hiring decision can be audited.
+- **LLM second.** **Planned.** A language model in `src/llm` helps with what rules do poorly: reading messy text into fields, and wording explanations. It receives the rule results as input and can explain or add small flags, but it does not overwrite a rule outcome. The engine already accepts model flags, checks that each quote exists in the letter, caps their weight and never lets them cause a hard stop.
+- **Why not LLM only.** Model output varies between runs, can be wrong with confidence, and is hard to test. A risk result that cannot be reproduced or defended is a liability for the person accused.
 - **Why not rules only.** Rules alone cannot read free-form letters or explain themselves helpfully.
 
-The provider is swappable (`mock`, `jarvis`, `gemini`) behind one interface, so tests and offline development use `mock`. See `docs/adr/0003-llm-provider-interface.md`. Nothing calls an LLM in Phase 2.0.
+The provider is swappable (`mock`, `jarvis`, `gemini`) behind one interface, so tests and offline development use `mock`. See `docs/adr/0003-llm-provider-interface.md`. Nothing calls an LLM yet.
 
 ## Web app
 

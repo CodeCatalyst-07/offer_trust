@@ -1,0 +1,41 @@
+{
+  "id": "037-fake-links-ip-shortener-punycode",
+  "klass": "fake",
+  "level": 1,
+  "heldOut": false,
+  "description": "Three links that hide where they lead: an IP address, a shortener and an international spelling.",
+  "intendedSignals": [
+    "link_ip_host",
+    "link_shortener",
+    "link_punycode"
+  ],
+  "expect": {
+    "minBand": "high"
+  },
+  "input": {
+    "role": "candidate",
+    "receivedVia": "email",
+    "fields": {
+      "candidateName": "Kavya Menon",
+      "companyName": "Wonka Foods Pvt Ltd",
+      "companyWebsite": "https://www.wonka.test",
+      "roleTitle": "Supervisor",
+      "country": "India",
+      "currency": "INR",
+      "registeredAddress": "3 Mill Road, Ahmedabad 380001",
+      "registrationNumber": "U15400GJ2005PTC000606",
+      "baseSalary": 540000,
+      "offerDate": "2026-03-02",
+      "joiningDate": "2026-04-01",
+      "acceptanceDeadline": "2026-03-24",
+      "signatoryName": "R. Menon",
+      "signatoryTitle": "Head of Talent",
+      "senderEmail": "hr@wonka.test",
+      "urls": [
+        "http://192.0.2.44/onboard",
+        "https://short.test/a1b2",
+        "http://xn--acm-9ua.test/login"
+      ]
+    }
+  }
+}

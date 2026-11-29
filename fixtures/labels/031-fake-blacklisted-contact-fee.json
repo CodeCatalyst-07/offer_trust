@@ -1,0 +1,52 @@
+{
+  "id": "031-fake-blacklisted-contact-fee",
+  "klass": "fake",
+  "level": 1,
+  "heldOut": false,
+  "description": "A fee demand from a blacklisted email address and phone number.",
+  "intendedSignals": [
+    "registry_blacklisted",
+    "payment_demand",
+    "domain_differs_from_website"
+  ],
+  "expect": {
+    "minBand": "critical",
+    "hardStop": true
+  },
+  "input": {
+    "role": "candidate",
+    "receivedVia": "email",
+    "fields": {
+      "candidateName": "Asha Rao",
+      "companyName": "Globex Systems Pvt Ltd",
+      "companyWebsite": "https://www.globex.test",
+      "roleTitle": "Software Trainee",
+      "country": "India",
+      "currency": "INR",
+      "registeredAddress": "18 Lake View, Bengaluru 560001",
+      "registrationNumber": "U72200KA2012PTC000202",
+      "baseSalary": 420000,
+      "offerDate": "2026-03-02",
+      "joiningDate": "2026-04-01",
+      "acceptanceDeadline": "2026-03-24",
+      "signatoryName": "R. Menon",
+      "signatoryTitle": "Head of Talent",
+      "senderEmail": "jobs@globex-careers.test",
+      "phones": [
+        "+91 90000 99999"
+      ]
+    },
+    "knownBad": [
+      {
+        "kind": "email",
+        "value": "jobs@globex-careers.test",
+        "status": "blacklisted"
+      },
+      {
+        "kind": "phone",
+        "value": "919000099999",
+        "status": "blacklisted"
+      }
+    ]
+  }
+}

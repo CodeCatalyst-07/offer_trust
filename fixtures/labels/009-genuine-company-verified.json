@@ -1,0 +1,53 @@
+{
+  "id": "009-genuine-company-verified",
+  "klass": "genuine",
+  "level": null,
+  "heldOut": false,
+  "description": "A company account checks its own verified letter.",
+  "intendedSignals": [],
+  "expect": {
+    "maxBand": "low",
+    "verification": "verified"
+  },
+  "input": {
+    "role": "company",
+    "receivedVia": "email",
+    "fields": {
+      "candidateName": "Priya Das",
+      "companyName": "Wonka Foods Pvt Ltd",
+      "companyWebsite": "https://www.wonka.test",
+      "roleTitle": "Quality Supervisor",
+      "country": "India",
+      "currency": "INR",
+      "registeredAddress": "3 Mill Road, Ahmedabad 380001",
+      "registrationNumber": "U15400GJ2005PTC000606",
+      "baseSalary": 660000,
+      "offerDate": "2026-03-02",
+      "joiningDate": "2026-04-01",
+      "acceptanceDeadline": "2026-03-24",
+      "signatoryName": "R. Menon",
+      "signatoryTitle": "Head of Talent",
+      "senderEmail": "hr@wonka.test",
+      "issuerCode": "H48G-2BH9-X8TD-BA8W"
+    },
+    "ownOrganisationLetter": true,
+    "issuerRecord": {
+      "orgKey": "wonka",
+      "code": "H48G-2BH9-X8TD-BA8W",
+      "fields": {
+        "candidateName": "Priya Das",
+        "companyName": "Wonka Foods Pvt Ltd",
+        "roleTitle": "Quality Supervisor",
+        "currency": "INR",
+        "baseSalary": 660000,
+        "offerDate": "2026-03-02",
+        "joiningDate": "2026-04-01",
+        "acceptanceDeadline": "2026-03-24",
+        "signatoryName": "R. Menon"
+      },
+      "verifiedDomains": [
+        "wonka.test"
+      ]
+    }
+  }
+}

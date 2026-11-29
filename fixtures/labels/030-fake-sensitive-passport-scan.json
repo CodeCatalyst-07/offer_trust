@@ -1,0 +1,34 @@
+{
+  "id": "030-fake-sensitive-passport-scan",
+  "klass": "fake",
+  "level": 2,
+  "heldOut": true,
+  "description": "Asks for a passport scan before the offer is processed.",
+  "intendedSignals": [
+    "sensitive_data_early"
+  ],
+  "expect": {
+    "minBand": "medium"
+  },
+  "input": {
+    "role": "candidate",
+    "receivedVia": "email",
+    "fields": {
+      "candidateName": "Rohan Gupta",
+      "companyName": "Globex Systems Pvt Ltd",
+      "companyWebsite": "https://www.globex.test",
+      "roleTitle": "Support Engineer",
+      "country": "India",
+      "currency": "INR",
+      "registeredAddress": "18 Lake View, Bengaluru 560001",
+      "registrationNumber": "U72200KA2012PTC000202",
+      "baseSalary": 560000,
+      "offerDate": "2026-03-02",
+      "joiningDate": "2026-04-01",
+      "acceptanceDeadline": "2026-03-24",
+      "signatoryName": "R. Menon",
+      "signatoryTitle": "Head of Talent",
+      "senderEmail": "hr@globex.test"
+    }
+  }
+}

@@ -1,0 +1,34 @@
+{
+  "id": "038-fake-link-shortener-only",
+  "klass": "fake",
+  "level": 2,
+  "heldOut": true,
+  "description": "One shortened link.",
+  "intendedSignals": [
+    "link_shortener"
+  ],
+  "expect": {
+    "minBand": "medium"
+  },
+  "input": {
+    "role": "candidate",
+    "receivedVia": "email",
+    "fields": {
+      "candidateName": "Sameer Shaikh",
+      "companyName": "Stark Robotics Pvt Ltd",
+      "companyWebsite": "https://www.stark.test",
+      "roleTitle": "Technician",
+      "country": "India",
+      "currency": "INR",
+      "registeredAddress": "51 Tower Block, Gurugram 122001",
+      "registrationNumber": "U29200HR2018PTC000707",
+      "baseSalary": 500000,
+      "offerDate": "2026-03-02",
+      "joiningDate": "2026-04-01",
+      "acceptanceDeadline": "2026-03-24",
+      "signatoryName": "R. Menon",
+      "signatoryTitle": "Head of Talent",
+      "senderEmail": "hr@stark.test"
+    }
+  }
+}

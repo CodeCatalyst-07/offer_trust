@@ -1,0 +1,46 @@
+{
+  "id": "045-dup-template-kit-sibling",
+  "klass": "duplicate",
+  "level": null,
+  "heldOut": false,
+  "description": "The same fee letter under a second company name, sharing its phone and account.",
+  "intendedSignals": [
+    "payment_demand",
+    "reused_contact"
+  ],
+  "expect": {
+    "minBand": "high"
+  },
+  "input": {
+    "role": "candidate",
+    "receivedVia": "email",
+    "fields": {
+      "candidateName": "Priya Das",
+      "companyName": "Zenith Hiring Pvt Ltd",
+      "companyWebsite": "https://www.zenith-hiring.test",
+      "roleTitle": "Data Entry Executive",
+      "country": "India",
+      "currency": "INR",
+      "registeredAddress": "Sector 62, Noida 201301",
+      "registrationNumber": "U74900UP2025PTC000802",
+      "baseSalary": 340000,
+      "offerDate": "2026-03-02",
+      "joiningDate": "2026-04-01",
+      "acceptanceDeadline": "2026-03-24",
+      "signatoryName": "R. Menon",
+      "signatoryTitle": "Head of Talent",
+      "senderEmail": "hr@zenith-hiring.test",
+      "phones": [
+        "+91 98765 43210"
+      ],
+      "paymentInstructions": [
+        "Example Bank, account 0000123456"
+      ]
+    },
+    "knownFixtures": [
+      {
+        "fixtureId": "023-fake-fee-registration"
+      }
+    ]
+  }
+}

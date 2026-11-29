@@ -1,0 +1,35 @@
+{
+  "id": "017-hard-negative-startup-free-mail",
+  "klass": "genuine",
+  "level": null,
+  "heldOut": false,
+  "description": "A real start-up whose founder writes from a free-mail address.",
+  "intendedSignals": [
+    "free_mail_corporate"
+  ],
+  "expect": {
+    "maxBand": "low",
+    "verification": "unverified"
+  },
+  "input": {
+    "role": "candidate",
+    "receivedVia": "email",
+    "fields": {
+      "candidateName": "Sameer Shaikh",
+      "companyName": "Brightline Labs",
+      "companyWebsite": "https://www.brightline.test",
+      "roleTitle": "Product Designer",
+      "country": "India",
+      "currency": "INR",
+      "registeredAddress": "12 Garden Street, Chennai 600001",
+      "registrationNumber": "U72900TN2024PTC000505",
+      "baseSalary": 840000,
+      "offerDate": "2026-03-01",
+      "joiningDate": "2026-03-31",
+      "acceptanceDeadline": "2026-03-24",
+      "signatoryName": "R. Menon",
+      "signatoryTitle": "Head of Talent",
+      "senderEmail": "founder@freemail.test"
+    }
+  }
+}

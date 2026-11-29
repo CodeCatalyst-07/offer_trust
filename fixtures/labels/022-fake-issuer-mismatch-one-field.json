@@ -1,0 +1,55 @@
+{
+  "id": "022-fake-issuer-mismatch-one-field",
+  "klass": "fake",
+  "level": 2,
+  "heldOut": false,
+  "description": "A valid code, but the joining date differs from the issuer record.",
+  "intendedSignals": [
+    "issuer_mismatch"
+  ],
+  "expect": {
+    "minBand": "critical",
+    "hardStop": true,
+    "verification": "mismatch"
+  },
+  "input": {
+    "role": "candidate",
+    "receivedVia": "email",
+    "fields": {
+      "candidateName": "Ravi Kumar",
+      "companyName": "Globex Systems Pvt Ltd",
+      "companyWebsite": "https://www.globex.test",
+      "roleTitle": "Business Analyst",
+      "country": "India",
+      "currency": "INR",
+      "registeredAddress": "18 Lake View, Bengaluru 560001",
+      "registrationNumber": "U72200KA2012PTC000202",
+      "baseSalary": 700000,
+      "offerDate": "2026-03-02",
+      "joiningDate": "2026-05-04",
+      "acceptanceDeadline": "2026-03-24",
+      "signatoryName": "R. Menon",
+      "signatoryTitle": "Head of Talent",
+      "senderEmail": "hr@globex.test",
+      "issuerCode": "4KTU-CJZA-R7MB-B5HZ"
+    },
+    "issuerRecord": {
+      "orgKey": "globex",
+      "code": "4KTU-CJZA-R7MB-B5HZ",
+      "fields": {
+        "candidateName": "Ravi Kumar",
+        "companyName": "Globex Systems Pvt Ltd",
+        "roleTitle": "Business Analyst",
+        "currency": "INR",
+        "baseSalary": 700000,
+        "offerDate": "2026-03-02",
+        "joiningDate": "2026-04-01",
+        "acceptanceDeadline": "2026-03-24",
+        "signatoryName": "R. Menon"
+      },
+      "verifiedDomains": [
+        "globex.test"
+      ]
+    }
+  }
+}

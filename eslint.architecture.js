@@ -15,6 +15,9 @@ import boundaries from 'eslint-plugin-boundaries';
 
 const NODE_BUILTINS = [...builtinModules, ...builtinModules.map((m) => `node:${m}`)];
 
+const CORE_PURITY_MESSAGE =
+  'src/core must be pure and deterministic. Inject time (`now`) and randomness (RandomSource).';
+
 const banned = (names, message) => ({
   paths: names.map((name) => ({ name, message })),
   patterns: names.map((name) => ({ group: [`${name}/*`], message })),
@@ -102,6 +105,55 @@ export const architectureConfigs = [
         banned(
           [...NODE_BUILTINS, ...webPackages, ...serverPackages],
           'This layer must stay free of I/O and framework code.',
+        ),
+      ],
+    },
+  },
+  // Core is pure and deterministic: no clock, randomness, environment or network. Time and
+  // randomness are injected (`now`, `RandomSource`).
+  {
+    files: ['src/core/**/*.ts'],
+    rules: {
+      'no-restricted-globals': [
+        'error',
+        ...['fetch', 'process', 'XMLHttpRequest', 'WebSocket', 'performance', 'crypto', 'Intl'].map(
+          (name) => ({ name, message: CORE_PURITY_MESSAGE }),
+        ),
+      ],
+      'no-restricted-properties': [
+        'error',
+        { object: 'Date', property: 'now', message: CORE_PURITY_MESSAGE },
+        { object: 'Date', property: 'parse', message: CORE_PURITY_MESSAGE },
+        { object: 'Math', property: 'random', message: CORE_PURITY_MESSAGE },
+        { object: 'globalThis', property: 'process', message: CORE_PURITY_MESSAGE },
+        { object: 'globalThis', property: 'fetch', message: CORE_PURITY_MESSAGE },
+      ],
+      'no-restricted-syntax': [
+        'error',
+        {
+          selector: "NewExpression[callee.name='Date'][arguments.length=0]",
+          message: 'new Date() reads the clock. Use the injected `now`.',
+        },
+        {
+          selector: "CallExpression[callee.name='Date']",
+          message: 'Date() reads the clock. Use the injected `now`.',
+        },
+      ],
+    },
+  },
+  // The one place core may touch a Node built-in: hashing.
+  {
+    files: ['src/core/hash.ts'],
+    rules: {
+      'no-restricted-imports': [
+        'error',
+        banned(
+          [
+            ...NODE_BUILTINS.filter((name) => name !== 'node:crypto'),
+            ...webPackages,
+            ...serverPackages,
+          ],
+          'This layer must stay free of I/O and framework code. Only node:crypto is allowed here.',
         ),
       ],
     },

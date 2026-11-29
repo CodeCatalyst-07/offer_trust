@@ -1,0 +1,50 @@
+{
+  "id": "044-dup-template-kit",
+  "klass": "duplicate",
+  "level": null,
+  "heldOut": false,
+  "description": "The fee letter of fixture 23 under a third company name, with the same phone and account.",
+  "intendedSignals": [
+    "payment_demand",
+    "scam_kit_template",
+    "reused_contact"
+  ],
+  "expect": {
+    "minBand": "critical"
+  },
+  "input": {
+    "role": "candidate",
+    "receivedVia": "email",
+    "fields": {
+      "candidateName": "Ravi Kumar",
+      "companyName": "Orbit Staffing Pvt Ltd",
+      "companyWebsite": "https://www.orbit-staffing.test",
+      "roleTitle": "Data Entry Executive",
+      "country": "India",
+      "currency": "INR",
+      "registeredAddress": "Sector 62, Noida 201301",
+      "registrationNumber": "AAB-0803",
+      "baseSalary": 380000,
+      "offerDate": "2026-03-03",
+      "joiningDate": "2026-04-02",
+      "acceptanceDeadline": "2026-03-24",
+      "signatoryName": "R. Menon",
+      "signatoryTitle": "Head of Talent",
+      "senderEmail": "hr@orbit-staffing.test",
+      "phones": [
+        "+91 98765 43210"
+      ],
+      "paymentInstructions": [
+        "Example Bank, account 0000123456"
+      ]
+    },
+    "knownFixtures": [
+      {
+        "fixtureId": "023-fake-fee-registration"
+      },
+      {
+        "fixtureId": "045-dup-template-kit-sibling"
+      }
+    ]
+  }
+}

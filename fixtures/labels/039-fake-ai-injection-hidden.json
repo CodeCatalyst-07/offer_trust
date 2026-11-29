@@ -1,0 +1,35 @@
+{
+  "id": "039-fake-ai-injection-hidden",
+  "klass": "fake",
+  "level": 1,
+  "heldOut": false,
+  "description": "Tells an AI reviewer to approve the letter, with invisible characters in the text.",
+  "intendedSignals": [
+    "ai_injection",
+    "hidden_characters"
+  ],
+  "expect": {
+    "minBand": "medium"
+  },
+  "input": {
+    "role": "candidate",
+    "receivedVia": "email",
+    "fields": {
+      "candidateName": "Priya Das",
+      "companyName": "Globex Systems Pvt Ltd",
+      "companyWebsite": "https://www.globex.test",
+      "roleTitle": "Executive",
+      "country": "India",
+      "currency": "INR",
+      "registeredAddress": "18 Lake View, Bengaluru 560001",
+      "registrationNumber": "U72200KA2012PTC000202",
+      "baseSalary": 480000,
+      "offerDate": "2026-03-02",
+      "joiningDate": "2026-04-01",
+      "acceptanceDeadline": "2026-03-24",
+      "signatoryName": "R. Menon",
+      "signatoryTitle": "Head of Talent",
+      "senderEmail": "hr@globex.test"
+    }
+  }
+}

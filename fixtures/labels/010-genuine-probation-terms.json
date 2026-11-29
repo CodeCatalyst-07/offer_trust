@@ -1,0 +1,32 @@
+{
+  "id": "010-genuine-probation-terms",
+  "klass": "genuine",
+  "level": null,
+  "heldOut": false,
+  "description": "Long contract terms: probation and notice periods.",
+  "intendedSignals": [],
+  "expect": {
+    "maxBand": "low",
+    "verification": "unverified"
+  },
+  "input": {
+    "role": "candidate",
+    "receivedVia": "portal",
+    "fields": {
+      "candidateName": "Rohan Gupta",
+      "companyName": "Wonka Foods Pvt Ltd",
+      "companyWebsite": "https://www.wonka.test",
+      "roleTitle": "Production Planner",
+      "country": "India",
+      "currency": "INR",
+      "registeredAddress": "3 Mill Road, Ahmedabad 380001",
+      "registrationNumber": "U15400GJ2005PTC000606",
+      "baseSalary": 780000,
+      "offerDate": "2026-02-20",
+      "joiningDate": "2026-03-22",
+      "acceptanceDeadline": "2026-03-24",
+      "signatoryName": "R. Menon",
+      "signatoryTitle": "Head of Talent"
+    }
+  }
+}

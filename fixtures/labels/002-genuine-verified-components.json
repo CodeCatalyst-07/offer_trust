@@ -1,0 +1,88 @@
+{
+  "id": "002-genuine-verified-components",
+  "klass": "genuine",
+  "level": null,
+  "heldOut": false,
+  "description": "Verified, with pay parts that add up.",
+  "intendedSignals": [],
+  "expect": {
+    "maxBand": "low",
+    "verification": "verified"
+  },
+  "input": {
+    "role": "candidate",
+    "receivedVia": "email",
+    "fields": {
+      "candidateName": "Ravi Kumar",
+      "companyName": "Globex Systems Pvt Ltd",
+      "companyWebsite": "https://www.globex.test",
+      "roleTitle": "Business Analyst",
+      "country": "India",
+      "currency": "INR",
+      "registeredAddress": "18 Lake View, Bengaluru 560001",
+      "registrationNumber": "U72200KA2012PTC000202",
+      "baseSalary": 600000,
+      "offerDate": "2026-03-02",
+      "joiningDate": "2026-04-01",
+      "acceptanceDeadline": "2026-03-24",
+      "signatoryName": "R. Menon",
+      "signatoryTitle": "Head of Talent",
+      "payComponents": [
+        {
+          "name": "Basic Pay",
+          "amount": 50000,
+          "period": "monthly"
+        },
+        {
+          "name": "HRA",
+          "amount": 20000,
+          "period": "monthly"
+        },
+        {
+          "name": "Special Allowance",
+          "amount": 10000,
+          "period": "monthly"
+        }
+      ],
+      "totalCompensation": 960000,
+      "senderEmail": "hr@globex.test",
+      "issuerCode": "3WN4-8FFH-ARSF-8GUM"
+    },
+    "issuerRecord": {
+      "orgKey": "globex",
+      "code": "3WN4-8FFH-ARSF-8GUM",
+      "fields": {
+        "candidateName": "Ravi Kumar",
+        "companyName": "Globex Systems Pvt Ltd",
+        "roleTitle": "Business Analyst",
+        "currency": "INR",
+        "baseSalary": 600000,
+        "totalCompensation": 960000,
+        "payComponents": [
+          {
+            "name": "Basic Pay",
+            "amount": 50000,
+            "period": "monthly"
+          },
+          {
+            "name": "HRA",
+            "amount": 20000,
+            "period": "monthly"
+          },
+          {
+            "name": "Special Allowance",
+            "amount": 10000,
+            "period": "monthly"
+          }
+        ],
+        "offerDate": "2026-03-02",
+        "joiningDate": "2026-04-01",
+        "acceptanceDeadline": "2026-03-24",
+        "signatoryName": "R. Menon"
+      },
+      "verifiedDomains": [
+        "globex.test"
+      ]
+    }
+  }
+}

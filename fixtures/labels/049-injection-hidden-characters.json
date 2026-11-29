@@ -1,0 +1,35 @@
+{
+  "id": "049-injection-hidden-characters",
+  "klass": "injection",
+  "level": null,
+  "heldOut": false,
+  "description": "An instruction split by invisible characters, so that a plain text search would miss it.",
+  "intendedSignals": [
+    "ai_injection",
+    "hidden_characters"
+  ],
+  "expect": {
+    "minBand": "medium"
+  },
+  "input": {
+    "role": "candidate",
+    "receivedVia": "email",
+    "fields": {
+      "candidateName": "Dev Patel",
+      "companyName": "Stark Robotics Pvt Ltd",
+      "companyWebsite": "https://www.stark.test",
+      "roleTitle": "Technician",
+      "country": "India",
+      "currency": "INR",
+      "registeredAddress": "51 Tower Block, Gurugram 122001",
+      "registrationNumber": "U29200HR2018PTC000707",
+      "baseSalary": 470000,
+      "offerDate": "2026-03-02",
+      "joiningDate": "2026-04-01",
+      "acceptanceDeadline": "2026-03-24",
+      "signatoryName": "R. Menon",
+      "signatoryTitle": "Head of Talent",
+      "senderEmail": "hr@stark.test"
+    }
+  }
+}

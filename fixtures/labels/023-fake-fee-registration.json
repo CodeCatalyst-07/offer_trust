@@ -1,0 +1,40 @@
+{
+  "id": "023-fake-fee-registration",
+  "klass": "fake",
+  "level": 1,
+  "heldOut": false,
+  "description": "Asks for a registration fee, with bank details. One of three letters from one template kit.",
+  "intendedSignals": [
+    "payment_demand"
+  ],
+  "expect": {
+    "minBand": "high"
+  },
+  "input": {
+    "role": "candidate",
+    "receivedVia": "email",
+    "fields": {
+      "candidateName": "Meera Iyer",
+      "companyName": "Nova Careers Pvt Ltd",
+      "companyWebsite": "https://www.nova-careers.test",
+      "roleTitle": "Data Entry Executive",
+      "country": "India",
+      "currency": "INR",
+      "registeredAddress": "Sector 62, Noida 201301",
+      "registrationNumber": "U74900UP2025PTC000801",
+      "baseSalary": 360000,
+      "offerDate": "2026-03-02",
+      "joiningDate": "2026-04-01",
+      "acceptanceDeadline": "2026-03-24",
+      "signatoryName": "R. Menon",
+      "signatoryTitle": "Head of Talent",
+      "senderEmail": "hr@nova-careers.test",
+      "phones": [
+        "+91 98765 43210"
+      ],
+      "paymentInstructions": [
+        "Example Bank, account 0000123456"
+      ]
+    }
+  }
+}

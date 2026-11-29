@@ -1,0 +1,38 @@
+{
+  "id": "043-dup-same-letter-other-candidate",
+  "klass": "duplicate",
+  "level": null,
+  "heldOut": false,
+  "description": "The wording of letter 4 sent to a different candidate, with no issuer record.",
+  "intendedSignals": [
+    "same_letter_other_candidate"
+  ],
+  "expect": {
+    "minBand": "medium"
+  },
+  "input": {
+    "role": "candidate",
+    "receivedVia": "portal",
+    "fields": {
+      "candidateName": "Rohan Gupta",
+      "companyName": "Umbrella Logistics Pvt Ltd",
+      "companyWebsite": "https://www.umbrella.test",
+      "roleTitle": "Logistics Coordinator",
+      "country": "India",
+      "currency": "INR",
+      "registeredAddress": "9 Harbour Lane, Mumbai 400001",
+      "registrationNumber": "U63090MH2008PTC000404",
+      "baseSalary": 560000,
+      "offerDate": "2026-02-26",
+      "joiningDate": "2026-03-28",
+      "acceptanceDeadline": "2026-03-24",
+      "signatoryName": "R. Menon",
+      "signatoryTitle": "Head of Talent"
+    },
+    "knownFixtures": [
+      {
+        "fixtureId": "004-genuine-portal-letter"
+      }
+    ]
+  }
+}

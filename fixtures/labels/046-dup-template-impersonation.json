@@ -1,0 +1,50 @@
+{
+  "id": "046-dup-template-impersonation",
+  "klass": "duplicate",
+  "level": null,
+  "heldOut": false,
+  "description": "A copy of the registered Acme template, sent from acme-careers.test instead of acme.test.",
+  "intendedSignals": [
+    "issuer_impersonation",
+    "lookalike_domain"
+  ],
+  "expect": {
+    "minBand": "critical",
+    "hardStop": true,
+    "verification": "mismatch"
+  },
+  "input": {
+    "role": "candidate",
+    "receivedVia": "email",
+    "fields": {
+      "candidateName": "Kavya Menon",
+      "companyName": "Acme Technologies Pvt Ltd",
+      "companyWebsite": "https://www.acme.test",
+      "roleTitle": "Software Engineer",
+      "country": "India",
+      "currency": "INR",
+      "registeredAddress": "4 Orchard Road, Pune 411001",
+      "registrationNumber": "U72900PN2015PTC000101",
+      "baseSalary": 1350000,
+      "offerDate": "2026-03-02",
+      "joiningDate": "2026-04-01",
+      "acceptanceDeadline": "2026-03-24",
+      "signatoryName": "R. Menon",
+      "signatoryTitle": "Head of Talent",
+      "senderEmail": "hr@acme-careers.test",
+      "issuerCode": "GUV8-A8TZ-GHNF-3TCJ"
+    },
+    "registeredTemplates": [
+      {
+        "orgKey": "acme",
+        "fromFixture": "001-genuine-verified-engineer",
+        "verifiedDomains": [
+          "acme.test"
+        ]
+      }
+    ],
+    "verifiedDomains": [
+      "acme.test"
+    ]
+  }
+}
