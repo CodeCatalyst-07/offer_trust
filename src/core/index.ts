@@ -1,7 +1,13 @@
 // Pure domain logic: explains risk signals in offer letters and verifies them against issuer
 // records. No I/O, no clock, no randomness. Imports only src/shared (and tldts).
 export { analyzeOffer, type AnalyzeDeps, type AnalyzeInput } from './analyze.js';
-export { decideAction, type ActionContext } from './actions/index.js';
+export {
+  decideAction,
+  outcomeRows,
+  renderOutcomesDoc,
+  type ActionContext,
+  type OutcomeRow,
+} from './actions/index.js';
 export {
   candidateKey,
   claimedIssuerKey,

@@ -25,7 +25,8 @@
     "secrets:scan": "bash scripts/secrets-scan.sh",
     "fixtures": "tsx scripts/generate-fixtures.ts",
     "calibrate": "tsx scripts/dev/calibrate.ts",
-    "docs:rules": "tsx scripts/dev/generate-rules-doc.ts"
+    "docs:rules": "tsx scripts/dev/generate-rules-doc.ts",
+    "docs:outcomes": "tsx scripts/dev/generate-outcomes-doc.ts"
   },
   "dependencies": {
     "firebase": "^13.4.0",
