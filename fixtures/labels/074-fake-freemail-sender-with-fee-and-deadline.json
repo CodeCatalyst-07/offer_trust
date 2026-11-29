@@ -1,0 +1,36 @@
+{
+  "id": "074-fake-freemail-sender-with-fee-and-deadline",
+  "klass": "fake",
+  "level": 1,
+  "heldOut": false,
+  "group": "tuning-2",
+  "description": "Sent from a free-mail address, with a processing fee and a 24 hour deadline.",
+  "intendedSignals": [
+    "free_mail_corporate",
+    "payment_demand"
+  ],
+  "expect": {
+    "minBand": "high"
+  },
+  "input": {
+    "role": "candidate",
+    "receivedVia": "email",
+    "fields": {
+      "candidateName": "Faisal Ahmed",
+      "companyName": "Initech Software Ltd",
+      "companyWebsite": "https://www.initech.test",
+      "roleTitle": "Backend Developer",
+      "country": "India",
+      "currency": "INR",
+      "registeredAddress": "77 Hill Street, Hyderabad 500001",
+      "registrationNumber": "U72900TG2010PLC000303",
+      "baseSalary": 950000,
+      "offerDate": "2026-03-02",
+      "joiningDate": "2026-04-01",
+      "acceptanceDeadline": "2026-03-24",
+      "signatoryName": "R. Menon",
+      "signatoryTitle": "Head of Talent",
+      "senderEmail": "initechhr@freemail.test"
+    }
+  }
+}

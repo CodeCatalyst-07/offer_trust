@@ -1,0 +1,35 @@
+{
+  "id": "084-fake-evasive-sender-differs-website-only",
+  "klass": "fake",
+  "level": 2,
+  "heldOut": true,
+  "group": "held-out-2",
+  "description": "Evasive: a plain letter where the only signal is a sender domain unrelated to the company website.",
+  "intendedSignals": [
+    "domain_differs_from_website"
+  ],
+  "expect": {
+    "minBand": "medium"
+  },
+  "input": {
+    "role": "candidate",
+    "receivedVia": "email",
+    "fields": {
+      "candidateName": "Jatin Mehta",
+      "companyName": "Wonka Foods Pvt Ltd",
+      "companyWebsite": "https://www.wonka.test",
+      "roleTitle": "Production Supervisor",
+      "country": "India",
+      "currency": "INR",
+      "registeredAddress": "3 Mill Road, Ahmedabad 380001",
+      "registrationNumber": "U15400GJ2005PTC000606",
+      "baseSalary": 640000,
+      "offerDate": "2026-03-02",
+      "joiningDate": "2026-04-01",
+      "acceptanceDeadline": "2026-03-24",
+      "signatoryName": "R. Menon",
+      "signatoryTitle": "Head of Talent",
+      "senderEmail": "hr@wonka-recruitment.test"
+    }
+  }
+}

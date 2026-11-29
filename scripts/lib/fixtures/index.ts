@@ -3,6 +3,7 @@ import { duplicateFixtures } from './duplicates.js';
 import { fakesA } from './fakes-a.js';
 import { fakesB } from './fakes-b.js';
 import { genuineFixtures } from './genuine.js';
+import { heldOut2Fixtures } from './held-out-2.js';
 import { injectionFixtures } from './injection.js';
 import { tuning2Fixtures } from './tuning-2.js';
 
@@ -10,7 +11,7 @@ import { tuning2Fixtures } from './tuning-2.js';
 export function buildFixtures(): Fixture[] {
   const first = [...genuineFixtures(), ...fakesA(), ...fakesB()];
   const original = [...first, ...duplicateFixtures(first), ...injectionFixtures()];
-  const all = [...original, ...tuning2Fixtures()];
+  const all = [...original, ...tuning2Fixtures(), ...heldOut2Fixtures()];
   for (const fixture of all) fixtureLabelSchema.parse(fixture.label);
   return all;
 }

@@ -1,0 +1,38 @@
+{
+  "id": "081-fake-evasive-polished-lookalike-only",
+  "klass": "fake",
+  "level": 2,
+  "heldOut": true,
+  "group": "held-out-2",
+  "description": "Evasive: a polished letter whose only problem is the sender domain, h00li.test, which imitates hooli.test.",
+  "intendedSignals": [
+    "lookalike_domain"
+  ],
+  "expect": {
+    "minBand": "high"
+  },
+  "input": {
+    "role": "candidate",
+    "receivedVia": "email",
+    "fields": {
+      "candidateName": "Grace Fernandes",
+      "companyName": "Hooli Cloud Inc",
+      "companyWebsite": "https://www.hooli.test",
+      "roleTitle": "Senior Software Engineer",
+      "country": "United States",
+      "currency": "USD",
+      "registeredAddress": "200 Congress Ave, Austin, TX 78701",
+      "registrationNumber": "TX-0800001",
+      "baseSalary": 175000,
+      "offerDate": "2026-03-03",
+      "joiningDate": "2026-04-02",
+      "acceptanceDeadline": "2026-03-24",
+      "signatoryName": "R. Menon",
+      "signatoryTitle": "Head of Talent",
+      "senderEmail": "recruiting@h00li.test"
+    },
+    "verifiedDomains": [
+      "hooli.test"
+    ]
+  }
+}

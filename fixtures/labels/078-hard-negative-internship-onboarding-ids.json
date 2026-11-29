@@ -1,0 +1,34 @@
+{
+  "id": "078-hard-negative-internship-onboarding-ids",
+  "klass": "genuine",
+  "level": null,
+  "heldOut": true,
+  "group": "held-out-2",
+  "description": "An internship letter that asks for PAN, Aadhaar and bank details on the joining day.",
+  "intendedSignals": [],
+  "expect": {
+    "maxBand": "low",
+    "verification": "unverified"
+  },
+  "input": {
+    "role": "candidate",
+    "receivedVia": "email",
+    "fields": {
+      "candidateName": "Aarav Gupta",
+      "companyName": "Initech Software Ltd",
+      "companyWebsite": "https://www.initech.test",
+      "roleTitle": "Engineering Intern",
+      "country": "India",
+      "currency": "INR",
+      "registeredAddress": "77 Hill Street, Hyderabad 500001",
+      "registrationNumber": "U72900TG2010PLC000303",
+      "baseSalary": 150000,
+      "offerDate": "2026-03-02",
+      "joiningDate": "2026-04-01",
+      "acceptanceDeadline": "2026-03-24",
+      "signatoryName": "R. Menon",
+      "signatoryTitle": "Head of Talent",
+      "senderEmail": "talent@initech.test"
+    }
+  }
+}

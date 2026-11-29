@@ -1,0 +1,34 @@
+{
+  "id": "080-hard-negative-hinglish-documents-email",
+  "klass": "genuine",
+  "level": null,
+  "heldOut": true,
+  "group": "held-out-2",
+  "description": "A friendly Hinglish note listing documents to bring at joining, with no payment asked.",
+  "intendedSignals": [],
+  "expect": {
+    "maxBand": "low",
+    "verification": "unverified"
+  },
+  "input": {
+    "role": "candidate",
+    "receivedVia": "email",
+    "fields": {
+      "candidateName": "Rahul Dubey",
+      "companyName": "Globex Systems Pvt Ltd",
+      "companyWebsite": "https://www.globex.test",
+      "roleTitle": "Process Associate",
+      "country": "India",
+      "currency": "INR",
+      "registeredAddress": "18 Lake View, Bengaluru 560001",
+      "registrationNumber": "U72200KA2012PTC000202",
+      "baseSalary": 400000,
+      "offerDate": "2026-03-02",
+      "joiningDate": "2026-04-01",
+      "acceptanceDeadline": "2026-03-24",
+      "signatoryName": "R. Menon",
+      "signatoryTitle": "Head of Talent",
+      "senderEmail": "hr@globex.test"
+    }
+  }
+}

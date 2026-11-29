@@ -1,0 +1,35 @@
+{
+  "id": "067-fake-fee-hinglish-registration",
+  "klass": "fake",
+  "level": 2,
+  "heldOut": false,
+  "group": "tuning-2",
+  "description": "Asks for a registration fee in Hinglish.",
+  "intendedSignals": [
+    "payment_demand"
+  ],
+  "expect": {
+    "minBand": "high"
+  },
+  "input": {
+    "role": "candidate",
+    "receivedVia": "email",
+    "fields": {
+      "candidateName": "Sneha Pillai",
+      "companyName": "Nova Careers Pvt Ltd",
+      "companyWebsite": "https://www.nova-careers.test",
+      "roleTitle": "Customer Support Executive",
+      "country": "India",
+      "currency": "INR",
+      "registeredAddress": "Sector 62, Noida 201301",
+      "registrationNumber": "U74900UP2025PTC000801",
+      "baseSalary": 300000,
+      "offerDate": "2026-03-02",
+      "joiningDate": "2026-04-01",
+      "acceptanceDeadline": "2026-03-24",
+      "signatoryName": "R. Menon",
+      "signatoryTitle": "Head of Talent",
+      "senderEmail": "hr@nova-careers.test"
+    }
+  }
+}

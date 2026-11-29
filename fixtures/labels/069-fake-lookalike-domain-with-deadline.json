@@ -1,0 +1,39 @@
+{
+  "id": "069-fake-lookalike-domain-with-deadline",
+  "klass": "fake",
+  "level": 1,
+  "heldOut": false,
+  "group": "tuning-2",
+  "description": "Sent from g1obex.test, which imitates globex.test, with a 24 hour deadline.",
+  "intendedSignals": [
+    "lookalike_domain",
+    "urgency_pressure"
+  ],
+  "expect": {
+    "minBand": "high"
+  },
+  "input": {
+    "role": "candidate",
+    "receivedVia": "email",
+    "fields": {
+      "candidateName": "Divya Menon",
+      "companyName": "Globex Systems Pvt Ltd",
+      "companyWebsite": "https://www.globex.test",
+      "roleTitle": "Business Analyst",
+      "country": "India",
+      "currency": "INR",
+      "registeredAddress": "18 Lake View, Bengaluru 560001",
+      "registrationNumber": "U72200KA2012PTC000202",
+      "baseSalary": 800000,
+      "offerDate": "2026-03-02",
+      "joiningDate": "2026-04-01",
+      "acceptanceDeadline": "2026-03-24",
+      "signatoryName": "R. Menon",
+      "signatoryTitle": "Head of Talent",
+      "senderEmail": "hr@g1obex.test"
+    },
+    "verifiedDomains": [
+      "globex.test"
+    ]
+  }
+}

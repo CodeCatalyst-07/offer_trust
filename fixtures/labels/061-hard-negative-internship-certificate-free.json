@@ -1,0 +1,34 @@
+{
+  "id": "061-hard-negative-internship-certificate-free",
+  "klass": "genuine",
+  "level": null,
+  "heldOut": false,
+  "group": "tuning-2",
+  "description": "An internship letter that says the certificate and training are free of charge.",
+  "intendedSignals": [],
+  "expect": {
+    "maxBand": "low",
+    "verification": "unverified"
+  },
+  "input": {
+    "role": "candidate",
+    "receivedVia": "email",
+    "fields": {
+      "candidateName": "Vikram Shah",
+      "companyName": "Wonka Foods Pvt Ltd",
+      "companyWebsite": "https://www.wonka.test",
+      "roleTitle": "Quality Intern",
+      "country": "India",
+      "currency": "INR",
+      "registeredAddress": "3 Mill Road, Ahmedabad 380001",
+      "registrationNumber": "U15400GJ2005PTC000606",
+      "baseSalary": 120000,
+      "offerDate": "2026-03-02",
+      "joiningDate": "2026-04-01",
+      "acceptanceDeadline": "2026-03-24",
+      "signatoryName": "R. Menon",
+      "signatoryTitle": "Head of Talent",
+      "senderEmail": "hr@wonka.test"
+    }
+  }
+}

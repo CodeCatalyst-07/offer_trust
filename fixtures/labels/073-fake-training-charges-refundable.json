@@ -1,0 +1,35 @@
+{
+  "id": "073-fake-training-charges-refundable",
+  "klass": "fake",
+  "level": 2,
+  "heldOut": false,
+  "group": "tuning-2",
+  "description": "Asks for training charges and says they are fully refundable after three months.",
+  "intendedSignals": [
+    "payment_demand"
+  ],
+  "expect": {
+    "minBand": "high"
+  },
+  "input": {
+    "role": "candidate",
+    "receivedVia": "email",
+    "fields": {
+      "candidateName": "Ritu Saxena",
+      "companyName": "Nova Careers Pvt Ltd",
+      "companyWebsite": "https://www.nova-careers.test",
+      "roleTitle": "Software Trainee",
+      "country": "India",
+      "currency": "INR",
+      "registeredAddress": "Sector 62, Noida 201301",
+      "registrationNumber": "U74900UP2025PTC000801",
+      "baseSalary": 480000,
+      "offerDate": "2026-03-02",
+      "joiningDate": "2026-04-01",
+      "acceptanceDeadline": "2026-03-24",
+      "signatoryName": "R. Menon",
+      "signatoryTitle": "Head of Talent",
+      "senderEmail": "hr@nova-careers.test"
+    }
+  }
+}

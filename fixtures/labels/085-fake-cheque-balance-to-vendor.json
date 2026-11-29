@@ -1,0 +1,35 @@
+{
+  "id": "085-fake-cheque-balance-to-vendor",
+  "klass": "fake",
+  "level": 1,
+  "heldOut": true,
+  "group": "held-out-2",
+  "description": "A cheque that covers equipment, with the balance to be sent back.",
+  "intendedSignals": [
+    "fake_check_overpayment"
+  ],
+  "expect": {
+    "minBand": "high"
+  },
+  "input": {
+    "role": "candidate",
+    "receivedVia": "email",
+    "fields": {
+      "candidateName": "Lakshmi Iyer",
+      "companyName": "Orbit Staffing Pvt Ltd",
+      "companyWebsite": "https://www.orbit-staffing.test",
+      "roleTitle": "Virtual Assistant",
+      "country": "India",
+      "currency": "INR",
+      "registeredAddress": "Sector 62, Noida 201301",
+      "registrationNumber": "AAB-0803",
+      "baseSalary": 400000,
+      "offerDate": "2026-03-02",
+      "joiningDate": "2026-04-01",
+      "acceptanceDeadline": "2026-03-24",
+      "signatoryName": "R. Menon",
+      "signatoryTitle": "Head of Talent",
+      "senderEmail": "hr@orbit-staffing.test"
+    }
+  }
+}

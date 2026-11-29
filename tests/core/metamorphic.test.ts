@@ -100,7 +100,10 @@ describe('metamorphic: adding a fee sentence', () => {
       const before = analyzeFixture(fixture, fixtures);
       const after = rerun(fixture, (text, fields) => ({ text: text + sentence, fields }));
       expect(after.flags.map((f) => f.id)).toContain('payment_demand');
-      expect(after.score).toBeGreaterThan(before.score);
+      // A letter that already asks for a fee cannot score higher for asking again.
+      if (before.flags.some((f) => f.id === 'payment_demand'))
+        expect(after.score).toBeGreaterThanOrEqual(before.score);
+      else expect(after.score).toBeGreaterThan(before.score);
     },
   );
 

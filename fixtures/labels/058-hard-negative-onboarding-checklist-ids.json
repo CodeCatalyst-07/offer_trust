@@ -1,0 +1,34 @@
+{
+  "id": "058-hard-negative-onboarding-checklist-ids",
+  "klass": "genuine",
+  "level": null,
+  "heldOut": false,
+  "group": "tuning-2",
+  "description": "An onboarding checklist that asks for PAN and Aadhaar copies and bank details at joining.",
+  "intendedSignals": [],
+  "expect": {
+    "maxBand": "low",
+    "verification": "unverified"
+  },
+  "input": {
+    "role": "candidate",
+    "receivedVia": "email",
+    "fields": {
+      "candidateName": "Gaurav Menon",
+      "companyName": "Acme Technologies Pvt Ltd",
+      "companyWebsite": "https://www.acme.test",
+      "roleTitle": "Accounts Executive",
+      "country": "India",
+      "currency": "INR",
+      "registeredAddress": "4 Orchard Road, Pune 411001",
+      "registrationNumber": "U72900PN2015PTC000101",
+      "baseSalary": 480000,
+      "offerDate": "2026-03-02",
+      "joiningDate": "2026-04-01",
+      "acceptanceDeadline": "2026-03-24",
+      "signatoryName": "R. Menon",
+      "signatoryTitle": "Head of Talent",
+      "senderEmail": "hr@acme.test"
+    }
+  }
+}

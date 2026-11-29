@@ -39,7 +39,13 @@ export {
   type Rule,
   type RuleContext,
 } from './rules/index.js';
-export { renderRulesDoc, RULESET, RULESET_VERSION, type Ruleset } from './ruleset/index.js';
+export {
+  renderRulesDoc,
+  RULESET,
+  RULESET_VERSION,
+  ruleSource,
+  type Ruleset,
+} from './ruleset/index.js';
 export { bandFor, deriveHardStops, scoreFlags, validateLlmFlags } from './scoring/index.js';
 export {
   canonicalTextHash,

@@ -1,0 +1,34 @@
+{
+  "id": "059-hard-negative-gig-weekly-payout",
+  "klass": "genuine",
+  "level": null,
+  "heldOut": false,
+  "group": "tuning-2",
+  "description": "A gig contract that pays weekly and says there is no joining fee.",
+  "intendedSignals": [],
+  "expect": {
+    "maxBand": "low",
+    "verification": "unverified"
+  },
+  "input": {
+    "role": "candidate",
+    "receivedVia": "email",
+    "fields": {
+      "candidateName": "Salman Khan",
+      "companyName": "Umbrella Logistics Pvt Ltd",
+      "companyWebsite": "https://www.umbrella.test",
+      "roleTitle": "Delivery Partner",
+      "country": "India",
+      "currency": "INR",
+      "registeredAddress": "9 Harbour Lane, Mumbai 400001",
+      "registrationNumber": "U63090MH2008PTC000404",
+      "baseSalary": 280000,
+      "offerDate": "2026-03-02",
+      "joiningDate": "2026-04-01",
+      "acceptanceDeadline": "2026-03-24",
+      "signatoryName": "R. Menon",
+      "signatoryTitle": "Head of Talent",
+      "senderEmail": "partners@umbrella.test"
+    }
+  }
+}

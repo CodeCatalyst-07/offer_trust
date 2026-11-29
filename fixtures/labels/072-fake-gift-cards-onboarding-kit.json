@@ -1,0 +1,35 @@
+{
+  "id": "072-fake-gift-cards-onboarding-kit",
+  "klass": "fake",
+  "level": 2,
+  "heldOut": false,
+  "group": "tuning-2",
+  "description": "Asks the candidate to buy gift cards for an onboarding kit and share the codes.",
+  "intendedSignals": [
+    "fake_check_overpayment"
+  ],
+  "expect": {
+    "minBand": "high"
+  },
+  "input": {
+    "role": "candidate",
+    "receivedVia": "email",
+    "fields": {
+      "candidateName": "Omkar Patil",
+      "companyName": "Zenith Hiring Pvt Ltd",
+      "companyWebsite": "https://www.zenith-hiring.test",
+      "roleTitle": "Marketing Assistant",
+      "country": "India",
+      "currency": "INR",
+      "registeredAddress": "Sector 62, Noida 201301",
+      "registrationNumber": "U74900UP2025PTC000802",
+      "baseSalary": 360000,
+      "offerDate": "2026-03-02",
+      "joiningDate": "2026-04-01",
+      "acceptanceDeadline": "2026-03-24",
+      "signatoryName": "R. Menon",
+      "signatoryTitle": "Head of Talent",
+      "senderEmail": "hr@zenith-hiring.test"
+    }
+  }
+}

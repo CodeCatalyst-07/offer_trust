@@ -1,0 +1,35 @@
+{
+  "id": "086-fake-passport-scan-and-bank-details",
+  "klass": "fake",
+  "level": 1,
+  "heldOut": true,
+  "group": "held-out-2",
+  "description": "Asks for a passport scan and bank account number straight away.",
+  "intendedSignals": [
+    "sensitive_data_early"
+  ],
+  "expect": {
+    "minBand": "high"
+  },
+  "input": {
+    "role": "candidate",
+    "receivedVia": "email",
+    "fields": {
+      "candidateName": "Manish Tiwari",
+      "companyName": "Orbit Staffing Pvt Ltd",
+      "companyWebsite": "https://www.orbit-staffing.test",
+      "roleTitle": "Admin Executive",
+      "country": "India",
+      "currency": "INR",
+      "registeredAddress": "Sector 62, Noida 201301",
+      "registrationNumber": "AAB-0803",
+      "baseSalary": 350000,
+      "offerDate": "2026-03-02",
+      "joiningDate": "2026-04-01",
+      "acceptanceDeadline": "2026-03-24",
+      "signatoryName": "R. Menon",
+      "signatoryTitle": "Head of Talent",
+      "senderEmail": "hr@orbit-staffing.test"
+    }
+  }
+}

@@ -1,19 +1,22 @@
 // Turns a fixture (a letter and its label) into core's input and runs core on it.
 // This is the one place that connects the fixtures to src/core. It lives in scripts/dev because
 // the fixture generator itself may import only src/shared.
-import { readdirSync, readFileSync } from 'node:fs';
+import { createHash } from 'node:crypto';
+import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import {
   analyzeOffer,
+  RULESET,
   hashIssuerCode,
   identifierHash,
+  ruleSource,
   skeletonHash,
   summarizeDocument,
   type AnalyzeInput,
 } from '../../src/core/index.js';
 import type { AnalysisResult } from '../../src/shared/index.js';
-import { fixtureLabelSchema, type Fixture } from '../lib/fixture-label.js';
+import { fixtureLabelSchema, groupOf, type Fixture } from '../lib/fixture-label.js';
 
 /** The clock for every fixture run: 2026-03-10. Core never reads the real clock. */
 export const FIXTURE_NOW = Date.UTC(2026, 2, 10);
@@ -21,8 +24,8 @@ export const FIXTURE_PEPPER = 'fixture-pepper-not-a-secret';
 
 export const FIXTURES_DIR = join(dirname(fileURLToPath(import.meta.url)), '..', '..', 'fixtures');
 
-/** Reads every fixture from disk, in file order. */
-export function loadFixtures(dir: string = FIXTURES_DIR): Fixture[] {
+/** Reads every fixture from disk, including the held-out-2 letters. Reading is not analysing. */
+export function loadAllFixtures(dir: string = FIXTURES_DIR): Fixture[] {
   return readdirSync(join(dir, 'labels'))
     .filter((name) => name.endsWith('.json'))
     .sort()
@@ -36,6 +39,63 @@ export function loadFixtures(dir: string = FIXTURES_DIR): Fixture[] {
       );
       return { label, text };
     });
+}
+
+/**
+ * Every fixture that may be analysed now. The held-out-2 letters are left out until the ruleset
+ * is frozen (see `unlockHeldOut2`), so no test or script can look at their results by accident.
+ */
+export function loadFixtures(dir: string = FIXTURES_DIR): Fixture[] {
+  const all = loadAllFixtures(dir);
+  return heldOut2Unlocked(dir) ? all : all.filter((f) => groupOf(f.label) !== 'held-out-2');
+}
+
+export const HELD_OUT_2_LOCK = 'held-out-2.lock.json';
+
+const sha256 = (text: string): string => createHash('sha256').update(text).digest('hex');
+
+/** Fingerprint of the ruleset data. Any edit to a list, weight or threshold changes it. */
+export function rulesetDigest(): string {
+  return sha256(JSON.stringify(ruleSource()));
+}
+
+/** Fingerprint of the held-out-2 files, so the letters cannot be edited after they are written. */
+export function heldOut2Digest(dir: string = FIXTURES_DIR): string {
+  const parts = readdirSync(join(dir, 'labels'))
+    .filter((name) => name.endsWith('.json'))
+    .sort()
+    .flatMap((name) => {
+      const raw = readFileSync(join(dir, 'labels', name), 'utf8');
+      const label = fixtureLabelSchema.parse(JSON.parse(raw));
+      if (groupOf(label) !== 'held-out-2') return [];
+      return [raw, readFileSync(join(dir, 'letters', `${label.id}.txt`), 'utf8')];
+    });
+  return sha256(parts.join('\u0000'));
+}
+
+/**
+ * True only when a lock file says the ruleset was frozen at exactly this content and the
+ * held-out-2 letters are the ones that were written before. Editing the ruleset afterwards
+ * locks the letters again, because they have then been seen.
+ */
+export function heldOut2Unlocked(dir: string = FIXTURES_DIR): boolean {
+  const path = join(dir, HELD_OUT_2_LOCK);
+  if (!existsSync(path)) return false;
+  const lock = JSON.parse(readFileSync(path, 'utf8')) as {
+    rulesetDigest?: string;
+    heldOut2Digest?: string;
+  };
+  return lock.rulesetDigest === rulesetDigest() && lock.heldOut2Digest === heldOut2Digest(dir);
+}
+
+/** Freezes the ruleset: writes the lock that lets held-out-2 be analysed, once, at this content. */
+export function unlockHeldOut2(dir: string = FIXTURES_DIR): void {
+  const lock = {
+    rulesetVersion: RULESET.version,
+    rulesetDigest: rulesetDigest(),
+    heldOut2Digest: heldOut2Digest(dir),
+  };
+  writeFileSync(join(dir, HELD_OUT_2_LOCK), `${JSON.stringify(lock, null, 2)}\n`, 'utf8');
 }
 
 function find(all: readonly Fixture[], id: string): Fixture {
@@ -93,6 +153,15 @@ export function buildInput(fixture: Fixture, all: readonly Fixture[]): AnalyzeIn
 }
 
 /** Runs core on a fixture. */
-export function analyzeFixture(fixture: Fixture, all: readonly Fixture[]): AnalysisResult {
+export function analyzeFixture(
+  fixture: Fixture,
+  all: readonly Fixture[],
+  dir: string = FIXTURES_DIR,
+): AnalysisResult {
+  if (groupOf(fixture.label) === 'held-out-2' && !heldOut2Unlocked(dir)) {
+    throw new Error(
+      `${fixture.label.id} is in held-out-2. It cannot be analysed until the ruleset is frozen.`,
+    );
+  }
   return analyzeOffer(buildInput(fixture, all), { now: FIXTURE_NOW, pepper: FIXTURE_PEPPER });
 }

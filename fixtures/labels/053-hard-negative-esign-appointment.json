@@ -1,0 +1,39 @@
+{
+  "id": "053-hard-negative-esign-appointment",
+  "klass": "genuine",
+  "level": null,
+  "heldOut": false,
+  "group": "tuning-2",
+  "description": "Links to an outside e-signature service for the appointment letter.",
+  "intendedSignals": [
+    "link_domain_differs"
+  ],
+  "expect": {
+    "maxBand": "low",
+    "verification": "unverified"
+  },
+  "input": {
+    "role": "candidate",
+    "receivedVia": "email",
+    "fields": {
+      "candidateName": "Isha Kapoor",
+      "companyName": "Globex Systems Pvt Ltd",
+      "companyWebsite": "https://www.globex.test",
+      "roleTitle": "Data Engineer",
+      "country": "India",
+      "currency": "INR",
+      "registeredAddress": "18 Lake View, Bengaluru 560001",
+      "registrationNumber": "U72200KA2012PTC000202",
+      "baseSalary": 1400000,
+      "offerDate": "2026-03-02",
+      "joiningDate": "2026-04-01",
+      "acceptanceDeadline": "2026-03-24",
+      "signatoryName": "R. Menon",
+      "signatoryTitle": "Head of Talent",
+      "senderEmail": "hr@globex.test",
+      "urls": [
+        "https://sign.example.org/globex/appointment-7731"
+      ]
+    }
+  }
+}

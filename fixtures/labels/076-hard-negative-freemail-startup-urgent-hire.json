@@ -1,0 +1,36 @@
+{
+  "id": "076-hard-negative-freemail-startup-urgent-hire",
+  "klass": "genuine",
+  "level": null,
+  "heldOut": true,
+  "group": "held-out-2",
+  "description": "A small start-up writing from a free-mail address, with an urgent hiring need and a fair deadline.",
+  "intendedSignals": [
+    "free_mail_corporate"
+  ],
+  "expect": {
+    "maxBand": "low",
+    "verification": "unverified"
+  },
+  "input": {
+    "role": "candidate",
+    "receivedVia": "email",
+    "fields": {
+      "candidateName": "Ishaan Verma",
+      "companyName": "Brightline Labs",
+      "companyWebsite": "https://www.brightline.test",
+      "roleTitle": "Full Stack Developer",
+      "country": "India",
+      "currency": "INR",
+      "registeredAddress": "12 Garden Street, Chennai 600001",
+      "registrationNumber": "U72900TN2024PTC000505",
+      "baseSalary": 880000,
+      "offerDate": "2026-03-04",
+      "joiningDate": "2026-04-03",
+      "acceptanceDeadline": "2026-04-01",
+      "signatoryName": "R. Menon",
+      "signatoryTitle": "Head of Talent",
+      "senderEmail": "cofounder@freemail.test"
+    }
+  }
+}
