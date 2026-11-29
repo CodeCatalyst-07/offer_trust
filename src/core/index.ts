@@ -2,6 +2,33 @@
 // records. No I/O, no clock, no randomness. Imports only src/shared (and tldts).
 export { analyzeOffer, type AnalyzeDeps, type AnalyzeInput } from './analyze.js';
 export {
+  applyGranularity,
+  CONSENT_POLICY,
+  CONSENT_POLICY_DATA,
+  consentPolicySchema,
+  createConsentRequest,
+  DAY_MS,
+  evaluateAccess,
+  niceStepUp,
+  parseConsentPolicy,
+  purposeAllowsField,
+  transitionConsent,
+  type ConsentAccessRequest,
+  type ConsentActor,
+  type ConsentAuditAction,
+  type ConsentAuditEvent,
+  type ConsentError,
+  type ConsentErrorKind,
+  type ConsentEvent,
+  type ConsentPolicy,
+  type CreateConsentRequestInput,
+  type EvaluateAccessInput,
+  type GranularityError,
+  type GranularityOutput,
+  type GranularityParams,
+  type OfferConsentStatus,
+} from './consent/index.js';
+export {
   decideAction,
   outcomeRows,
   renderOutcomesDoc,
