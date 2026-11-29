@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
-# Local secret scan. CI runs gitleaks separately.
+# Local secret scan. CI runs gitleaks separately on the full history.
+# Gitignored files (such as .env.local) are intentionally out of scope: they never reach git.
 set -euo pipefail
 
 if ! command -v gitleaks >/dev/null 2>&1; then
@@ -7,7 +8,15 @@ if ! command -v gitleaks >/dev/null 2>&1; then
   exit 1
 fi
 
-# Scan the working tree (including uncommitted files) and git history. Findings are redacted.
-gitleaks detect --source . --redact --no-banner --verbose
-gitleaks detect --source . --no-git --redact --no-banner
+# 1. No credential-shaped file may be tracked.
+tracked_bad="$(git ls-files | grep -E '(^|/)(\.env($|\.)|.*-firebase-adminsdk-.*\.json$|serviceAccount.*\.json$|.*\.pem$|.*\.key$)' | grep -v -E '(^|/)\.env\.example$' || true)"
+if [ -n "$tracked_bad" ]; then
+  echo "Credential-shaped files are tracked by git:" >&2
+  echo "$tracked_bad" >&2
+  exit 1
+fi
+
+# 2. Scan commit history and anything staged. Findings are redacted.
+gitleaks git --redact --no-banner .
+gitleaks git --pre-commit --staged --redact --no-banner .
 echo "secrets:scan OK"

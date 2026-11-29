@@ -22,3 +22,6 @@ ui-debug.log
 # OS and editor
 .DS_Store
 .idea/
+
+# Local Firebase CLI project binding (copy from .firebaserc.example)
+.firebaserc

@@ -1,0 +1,163 @@
+/* Skip link: hidden until it receives keyboard focus. */
+.skip-link {
+  position: absolute;
+  top: var(--space-2);
+  left: var(--space-2);
+  z-index: 10;
+  padding: var(--space-2) var(--space-4);
+  font-weight: 600;
+  color: var(--color-white);
+  background: var(--color-ink);
+  border-radius: var(--radius);
+  transform: translateY(-200%);
+}
+
+.skip-link:focus {
+  transform: none;
+}
+
+.shell-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-6);
+  padding: var(--space-3) var(--space-4);
+  background: var(--color-surface);
+  border-bottom: var(--border-width) solid var(--color-neutral);
+}
+
+.shell-brand {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--target-min);
+  font-size: var(--text-lg);
+  font-weight: 700;
+  color: var(--color-ink);
+  text-decoration: none;
+}
+
+.shell-nav {
+  flex: 1 1 auto;
+}
+
+.shell-nav ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.shell-nav a,
+.shell-signin {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--target-min);
+  padding: 0 var(--space-1);
+  color: var(--color-primary);
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+/* The current page is bold with a thick underline, so it does not rely on colour. */
+.shell-nav a[aria-current='page'],
+.shell-signin[aria-current='page'] {
+  font-weight: 700;
+  color: var(--color-ink);
+  text-decoration-thickness: 3px;
+}
+
+.shell-session {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-3);
+}
+
+.shell-email {
+  overflow-wrap: anywhere;
+}
+
+.shell-main {
+  max-width: var(--content-max);
+  margin: 0 auto;
+  padding: var(--space-8) var(--space-4);
+}
+
+.shell-main:focus {
+  outline: none;
+  box-shadow: none;
+}
+
+.shell-footer {
+  max-width: var(--content-max);
+  margin: 0 auto;
+  padding: var(--space-4);
+  color: var(--color-ink);
+  border-top: var(--border-width) solid var(--color-neutral);
+}
+
+.shell-footer p {
+  margin: 0;
+}
+
+.setup-notice {
+  padding: var(--space-3) var(--space-4);
+  background: var(--color-caution-bg);
+  border-left: 4px solid var(--color-caution);
+  border-radius: var(--radius);
+}
+
+/* Sign-in page */
+.error-summary {
+  max-width: 40rem;
+  margin-bottom: var(--space-6);
+  padding: var(--space-4);
+  background: var(--color-critical-bg);
+  border: 3px solid var(--color-critical);
+  border-radius: var(--radius);
+}
+
+.error-summary h2 {
+  margin-bottom: var(--space-2);
+  font-size: var(--text-lg);
+  color: var(--color-critical);
+}
+
+.error-summary ul {
+  margin: 0;
+  padding-left: var(--space-5);
+}
+
+.error-summary a {
+  color: var(--color-critical);
+  font-weight: 600;
+}
+
+.button-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+}
+
+/* One column on narrow screens or at high zoom: the header stacks, nothing scrolls sideways. */
+@media (max-width: 40rem) {
+  .shell-header {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .shell-nav,
+  .shell-session {
+    width: 100%;
+  }
+
+  .shell-nav ul {
+    flex-direction: column;
+  }
+
+  .shell-main {
+    padding: var(--space-6) var(--space-4);
+  }
+}
