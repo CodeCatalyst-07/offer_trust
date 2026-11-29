@@ -27,7 +27,8 @@
     "calibrate": "tsx scripts/dev/calibrate.ts",
     "docs:rules": "tsx scripts/dev/generate-rules-doc.ts",
     "docs:outcomes": "tsx scripts/dev/generate-outcomes-doc.ts",
-    "docs:cases": "tsx scripts/dev/generate-case-states-doc.ts"
+    "docs:cases": "tsx scripts/dev/generate-case-states-doc.ts",
+    "llm:smoke": "tsx scripts/dev/llm-smoke.ts"
   },
   "dependencies": {
     "firebase": "^13.4.0",

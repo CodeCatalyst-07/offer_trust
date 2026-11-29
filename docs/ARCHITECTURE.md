@@ -18,7 +18,7 @@ Status key: **Done** is built and tested. **In progress** is built and tested bu
 | ---------- | -------------- | ------------------- | ---------------------------------------------------------------------- |
 | shared     | `src/shared`   | nothing in the repo | Done: Role, `roleFromClaims`, `Result`, zod schemas (offers, consent, cases, audit, identifiers) |
 | core       | `src/core`     | shared              | Done: offer check engine (2.1a + C1-C6), identifiers/peppers/redaction, consent, cases, audit chain |
-| llm        | `src/llm`      | shared, core        | Planned: empty on purpose                                              |
+| llm        | `src/llm`      | shared, core        | Done: provider adapters (Jarvis, Gemini, Fake, Fallback), grounded field extraction, validated report explanations, LRU caching |
 | server     | `src/server`   | shared, core, llm   | Done: config, middleware, auth, two routes                             |
 | web        | `src/web`      | shared              | Done: shell, design system, sign-in                                    |
 | entry      | `api/index.ts` | server              | Done: wraps `createProductionApp`                                      |
@@ -89,6 +89,16 @@ flowchart TD
 | `audit/`               | Deterministic `canonicalJson`, per-stream SHA-256 hash chain, `verifyChain`, and checkpoints         |
 
 Why the engine is built this way, and what its calibration does and does not show, is in `docs/adr/0004-explainable-scoring.md`. Every rule, weight and false-positive note is in `docs/RULES.md`, which is generated from the ruleset.
+
+## LLM layer (`src/llm`)
+
+**Done (Phase 2.2).** Provides safe field extraction and report explanations without allowing model outputs to override deterministic rules or invent facts.
+- **Provider-neutral:** `LlmProvider` interface with adapters for Jarvis Labs (`gemma-4-31b-it`), Google AI Studio Gemini (`gemini-2.5-flash`), `FakeProvider` (testing), and `FallbackProvider`.
+- **Untrusted data delimiter:** Input letters are wrapped in `<<<LETTER>>> ... <<<END_LETTER>>>` with instructions to ignore embedded directives.
+- **Grounding check:** Extracted strings and numbers are verified against letter tokens (including Indian currency notations `LPA`, `Lakhs`, `Cr`). Ungrounded fields are dropped.
+- **Deterministic validator:** Explanations are verified to ensure every flagId is known, no new numbers/domains exist, no instructions to pay or share data are present, and banned verdict wording about the document is strictly absent (falling back to deterministic template copy on any failure).
+- **In-memory cache:** 100-entry LRU cache with 10-minute TTL keyed by SHA-256 of redacted input and prompt version.
+
 
 ## Decisions for later phases
 

@@ -22,6 +22,7 @@ export default defineConfig({
         branches: 75,
         // The pure domain core carries the product's correctness, so it is held to a higher bar.
         'src/core/**': { statements: 90, branches: 90 },
+        'src/llm/**': { statements: 90, branches: 90 },
       },
     },
     projects: [
