@@ -37,7 +37,7 @@ export const CANDIDATE_ROWS: readonly ActionRow[] = [
   },
   {
     id: 'candidate-unverified-serious-payment',
-    when: { role: 'candidate', verification: 'unverified', band: SERIOUS, paymentDemanded: true },
+    when: { role: 'candidate', verification: 'unverified', band: ALL_BANDS, paymentDemanded: true },
     headline: 'Do not pay. Check the company on its official website; report it',
     steps: [
       'Do not send money, even if you are told it will be paid back.',
@@ -47,24 +47,13 @@ export const CANDIDATE_ROWS: readonly ActionRow[] = [
   },
   {
     id: 'candidate-verified-serious-payment',
-    when: { role: 'candidate', verification: 'verified', band: SERIOUS, paymentDemanded: true },
+    when: { role: 'candidate', verification: 'verified', band: ALL_BANDS, paymentDemanded: true },
     headline: 'Do not pay yet. Ask the company to confirm the payment request in writing.',
     steps: [
       'The letter matches the company records, but employers rarely ask candidates to pay.',
       OFFICIAL,
       'Ask the company why a payment is needed.',
     ],
-  },
-  {
-    id: 'candidate-mild-payment',
-    when: {
-      role: 'candidate',
-      verification: ['unverified', 'verified'],
-      band: MILD,
-      paymentDemanded: true,
-    },
-    headline: 'Do not pay yet. Ask the company why a payment is needed.',
-    steps: [OFFICIAL, 'Ask for the reason in writing before you send anything.'],
   },
   {
     id: 'candidate-confirm-field',

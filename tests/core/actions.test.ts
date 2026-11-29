@@ -6,7 +6,11 @@ import {
   rowMatches,
   type ActionContext,
 } from '../../src/core/actions/index.js';
-import { BANDS, ROLES, VERIFICATION_STATUSES, nextActionSchema } from '../../src/shared/index.js';
+import { analyzeOffer, hashIssuerCode, type AnalyzeInput, type IssuerRecord } from '../../src/core/index.js';
+import { BANDS, ROLES, VERIFICATION_STATUSES, nextActionSchema, type OfferFields } from '../../src/shared/index.js';
+import { VALID_ISSUER_CODES } from '../../scripts/lib/fixtures/issuer-codes.js';
+import { NOW, PEPPER } from './helpers/context.js';
+import { letter } from './helpers/letters.js';
 import { gradeLevel, verdictWordsIn } from './helpers/readability.js';
 
 const BOOLS = [false, true] as const;
@@ -54,10 +58,83 @@ describe('the action table', () => {
     }
   });
 
-  it('has no row that can never be reached', () => {
-    const used = new Set(contexts.map((c) => findRow(c)?.id));
-    const dead = ACTION_ROWS.filter((row) => !used.has(row.id)).map((row) => row.id);
-    expect(dead).toEqual([]);
+  it('has no row that can never be reached, either in the table or through analyzeOffer', () => {
+    const usedInTable = new Set(contexts.map((c) => findRow(c)?.id));
+    const deadInTable = ACTION_ROWS.filter((row) => !usedInTable.has(row.id)).map((row) => row.id);
+    expect(deadInTable).toEqual([]);
+
+    const code = VALID_ISSUER_CODES[0];
+    const baseLetter = letter();
+    const fields: OfferFields = {
+      ...baseLetter.fields,
+      senderEmail: 'hr@acme.test',
+      companyWebsite: 'https://acme.test',
+      issuerCode: code,
+    };
+    const record: IssuerRecord = {
+      orgKey: 'acme',
+      codeHash: hashIssuerCode(code, PEPPER),
+      fields: { ...fields, issuerCode: undefined, senderEmail: undefined, companyWebsite: undefined },
+      verifiedDomains: ['acme.test'],
+    };
+    const deps = { now: NOW, pepper: PEPPER };
+    const cleanText = baseLetter.text;
+    const feeText = `${cleanText} Pay the registration fee of INR 5,000 today.`;
+    const diffFields: OfferFields = { ...fields, companyName: 'Other Co' };
+    const confirmFields: OfferFields = {
+      ...fields,
+      companyName: 'Other Co',
+      confidence: { companyName: 'low' },
+    };
+    const mediumFields: OfferFields = { ...fields, senderEmail: 'hr@other.test' };
+    const seriousFields: OfferFields = { ...fields, senderEmail: 'hr@acrne.test' };
+    const badLlmFlag = {
+      id: 'llm_invented',
+      source: 'llm',
+      ruleset: 'model-1',
+      weight: 0.1,
+      severity: 'low',
+      evidence: [{ field: 'text', quote: 'not present in letter' }],
+      plain: { saw: 'x', matters: 'y', todo: 'z' },
+    };
+
+    const constructed: AnalyzeInput[] = [
+      { text: 'Short text.', fields, role: 'candidate' },
+      { text: cleanText, fields, role: 'candidate' },
+      { text: cleanText, fields: mediumFields, role: 'candidate' },
+      { text: cleanText, fields: seriousFields, role: 'candidate', verifiedDomains: ['acme.test'] },
+      { text: feeText, fields, role: 'candidate' },
+      { text: cleanText, fields: confirmFields, role: 'candidate', issuerRecord: record },
+      { text: cleanText, fields, role: 'candidate', issuerRecord: record },
+      { text: cleanText, fields: mediumFields, role: 'candidate', issuerRecord: record },
+      { text: cleanText, fields: seriousFields, role: 'candidate', issuerRecord: record },
+      { text: feeText, fields, role: 'candidate', issuerRecord: record },
+      { text: cleanText, fields: diffFields, role: 'candidate', issuerRecord: record },
+      { text: feeText, fields: diffFields, role: 'candidate', issuerRecord: record },
+      // hr and company
+      { text: cleanText, fields: diffFields, role: 'hr', issuerRecord: record, ownOrganisationLetter: true },
+      { text: cleanText, fields: diffFields, role: 'company', issuerRecord: record, ownOrganisationLetter: true },
+      { text: cleanText, fields: diffFields, role: 'hr', issuerRecord: record, ownOrganisationLetter: false },
+      { text: cleanText, fields: confirmFields, role: 'hr', issuerRecord: record },
+      { text: cleanText, fields, role: 'hr', ownOrganisationLetter: true },
+      { text: feeText, fields, role: 'hr', ownOrganisationLetter: true },
+      { text: cleanText, fields, role: 'hr', ownOrganisationLetter: false },
+      { text: feeText, fields, role: 'hr', ownOrganisationLetter: false },
+      { text: cleanText, fields, role: 'hr', issuerRecord: record },
+      { text: feeText, fields, role: 'hr', issuerRecord: record },
+      // moderator
+      { text: cleanText, fields, role: 'moderator', llmFlags: [badLlmFlag] },
+      { text: cleanText, fields: diffFields, role: 'moderator', issuerRecord: record },
+      { text: cleanText, fields: confirmFields, role: 'moderator', issuerRecord: record },
+      { text: feeText, fields, role: 'moderator' },
+      { text: cleanText, fields, role: 'moderator' },
+      { text: cleanText, fields, role: 'moderator', issuerRecord: record },
+    ];
+    const reachedByEngine = new Set(constructed.map((input) => analyzeOffer(input, deps).action.id));
+    const deadInEngine = ACTION_ROWS.filter((row) => !reachedByEngine.has(row.id)).map(
+      (row) => row.id,
+    );
+    expect(deadInEngine).toEqual([]);
   });
 
   it('has unique row ids and no catch-all row', () => {
@@ -193,7 +270,6 @@ describe('confirming a field read with low confidence', () => {
     expect(id({ ...base, band: 'high', paymentDemanded: true })).toBe(
       'candidate-unverified-serious-payment',
     );
-    expect(id({ ...base, band: 'low', paymentDemanded: true })).toBe('candidate-mild-payment');
   });
   it('asks a moderator for evidence first when claims lack it', () => {
     expect(id({ ...base, role: 'moderator', claimsLackEvidence: true })).toBe(
