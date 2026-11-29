@@ -1,12 +1,29 @@
 import { z } from 'zod';
 
 /** A short excerpt from the letter that supports a flag. Verified to exist in the text. */
-export const evidenceSchema = z.strictObject({
-  /** Which part of the letter or record this came from, e.g. `text`, `senderEmail`. */
-  field: z.string().min(1).max(64),
-  quote: z.string().min(1).max(500),
-  page: z.number().int().positive().optional(),
-});
+export const evidenceSchema = z
+  .strictObject({
+    /** Which part of the letter or record this came from, e.g. `text`, `senderEmail`. */
+    field: z.string().min(1).max(64),
+    quote: z.string().min(1).max(500),
+    page: z.number().int().positive().optional(),
+    /**
+     * Where the quote sits in the letter text, as offsets into the normalized text with the
+     * letter's own capitalization (`text.slice(start, end) === quote`). Only quotes from the
+     * letter body (`field: 'text'`) have a span.
+     */
+    start: z.number().int().nonnegative().optional(),
+    end: z.number().int().positive().optional(),
+  })
+  .refine((e) => (e.start === undefined) === (e.end === undefined), {
+    error: 'start and end go together',
+  })
+  .refine(
+    (e) => e.start === undefined || (e.field === 'text' && e.end !== undefined && e.end > e.start),
+    {
+      error: 'a span belongs to a text quote and must not be empty',
+    },
+  );
 export type Evidence = z.infer<typeof evidenceSchema>;
 
 export const SEVERITIES = ['info', 'low', 'medium', 'high', 'critical'] as const;

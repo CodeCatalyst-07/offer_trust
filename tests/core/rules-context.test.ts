@@ -236,7 +236,7 @@ describe('inconsistencies', () => {
     const text = 'Your joining date is Monday, 3 March 2026 at our office.';
     const flags = run(inconsistency, text);
     expect(flags.map((f) => f.id)).toEqual(['weekday_date_mismatch']);
-    expect(flags[0]?.evidence[0]?.quote).toBe('monday, 3 march 2026');
+    expect(flags[0]?.evidence[0]?.quote).toBe('Monday, 3 March 2026');
     expectGood(inconsistency, text);
   });
 
@@ -351,7 +351,9 @@ describe('suspicious links', () => {
       'Details at https://docs.other.test/offer and https://www.acme.test/jobs and https://partner.test/x.';
     const flags = run(suspiciousLinks, text, sender, { verifiedDomains: ['partner.test'] });
     expect(flags.map((f) => f.id)).toEqual(['link_domain_differs']);
-    expect(flags[0]?.evidence).toEqual([{ field: 'text', quote: 'https://docs.other.test/offer' }]);
+    expect(flags[0]?.evidence).toEqual([
+      { field: 'text', quote: 'https://docs.other.test/offer', start: 11, end: 40 },
+    ]);
   });
 
   it('does not compare domains when there is nothing to compare with', () => {

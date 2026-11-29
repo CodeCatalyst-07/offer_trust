@@ -2,11 +2,11 @@ import type { OfferFields, ReceivedVia, Role, VerificationResult } from '../../s
 import { evidenceSource } from '../flags.js';
 import { senderDomainOf } from '../identifiers.js';
 import { RULESET, type Ruleset } from '../ruleset/index.js';
-import type { NormalizedText } from '../text/normalize.js';
+import type { EvidenceText } from '../text/evidence-text.js';
 import type { KnownBadIdentifier, RuleContext } from './types.js';
 
 export interface ContextInput {
-  readonly normalized: NormalizedText;
+  readonly evidence: EvidenceText;
   readonly fields: OfferFields;
   readonly verification: VerificationResult;
   readonly knownBad?: readonly KnownBadIdentifier[];
@@ -23,8 +23,14 @@ export function buildContext(input: ContextInput): RuleContext {
   const email = input.fields.senderEmail?.trim() ?? '';
   const ruleset = input.ruleset ?? RULESET;
   return {
-    text: input.normalized.text,
-    normalized: input.normalized,
+    text: input.evidence.match,
+    normalized: {
+      text: input.evidence.match,
+      hadZeroWidth: input.evidence.hadZeroWidth,
+      hadBidi: input.evidence.hadBidi,
+      controlSites: input.evidence.controlSites,
+      truncated: input.evidence.truncated,
+    },
     fields: input.fields,
     sender: {
       email: email === '' ? null : email,
@@ -37,6 +43,6 @@ export function buildContext(input: ContextInput): RuleContext {
     now: input.now,
     pepper: input.pepper,
     ruleset,
-    source: evidenceSource(input.normalized.text, input.fields, ruleset),
+    source: evidenceSource(input.evidence, input.fields, ruleset),
   };
 }

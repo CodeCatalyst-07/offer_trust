@@ -44,7 +44,9 @@ describe('makeFlag', () => {
       { field: 'text', quote: 'invented words here' },
       { field: 'text', quote: 'registration fee' },
     ]);
-    expect(mixed?.evidence).toEqual([{ field: 'text', quote: 'registration fee' }]);
+    expect(mixed?.evidence).toEqual([
+      { field: 'text', quote: 'registration fee', start: 15, end: 31 },
+    ]);
     expect(
       makeFlag(source, 'payment_demand', [{ field: 'text', quote: 'invented words here' }]),
     ).toBeNull();

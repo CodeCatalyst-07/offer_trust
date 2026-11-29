@@ -1,5 +1,5 @@
 import { flagSchema, type Flag } from '../../shared/index.js';
-import { evidenceHolds, type EvidenceSource } from '../flags.js';
+import { resolveEvidence, type EvidenceSource } from '../flags.js';
 import type { Ruleset } from '../ruleset/index.js';
 
 export interface ValidatedLlmFlags {
@@ -23,8 +23,15 @@ export function validateLlmFlags(
     const parsed = flagSchema.safeParse(candidate);
     if (!parsed.success) continue;
     const flag = parsed.data;
-    if (!flag.evidence.every((e) => evidenceHolds(source, e))) continue;
-    kept.push({ ...flag, source: 'llm', weight: Math.min(flag.weight, config.llmFlagCap) });
+    const evidence = flag.evidence.map((e) => resolveEvidence(source, e));
+    if (!evidence.every((e) => e !== null)) continue;
+    // Quotes are replaced by the letter's own words and spans, so a model cannot choose either.
+    kept.push({
+      ...flag,
+      evidence,
+      source: 'llm',
+      weight: Math.min(flag.weight, config.llmFlagCap),
+    });
   }
   return { kept, dropped: proposed.length - kept.length };
 }

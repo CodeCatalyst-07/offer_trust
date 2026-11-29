@@ -16,7 +16,7 @@ export {
   type Identifier,
   type IdentifierKind,
 } from './identifiers.js';
-export { evidenceHolds, evidenceSource, makeFlag } from './flags.js';
+export { evidenceHolds, evidenceSource, makeFlag, resolveEvidence } from './flags.js';
 export {
   formatIssuerCode,
   generateIssuerCode,
@@ -37,6 +37,7 @@ export { renderRulesDoc, RULESET, RULESET_VERSION, type Ruleset } from './rulese
 export { bandFor, deriveHardStops, scoreFlags, validateLlmFlags } from './scoring/index.js';
 export {
   canonicalTextHash,
+  evidenceText,
   findQuote,
   normalizeText,
   skeletonHash,

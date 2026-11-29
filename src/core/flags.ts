@@ -1,6 +1,7 @@
 import type { Evidence, Flag, OfferFields } from '../shared/index.js';
 import { plainFor } from './ruleset/flag-catalog.js';
 import { RULESET, type Ruleset } from './ruleset/index.js';
+import { evidenceText, type EvidenceText } from './text/evidence-text.js';
 import { findQuoteNormalized } from './text/quote.js';
 import { normalizeText } from './text/normalize.js';
 
@@ -8,8 +9,10 @@ const MIN_FIELD_QUOTE = 2;
 
 /** Where evidence quotes are checked: the letter text, or a named field of the letter. */
 export interface EvidenceSource {
-  /** Normalized letter text. */
+  /** Case-folded letter text. Quotes are looked up here. */
   readonly text: string;
+  /** The same text with the letter's own capitalization, and the same length as `text`. */
+  readonly display: string;
   /** Normalized values of named fields, such as `senderEmail`. */
   readonly values: Readonly<Record<string, string>>;
   /** The ruleset that supplies weights, severities and limits for flags made from this source. */
@@ -29,10 +32,11 @@ const describeItem = (item: unknown): string =>
 
 /** Builds the sources that evidence is checked against. */
 export function evidenceSource(
-  normalizedText: string,
+  letter: string | EvidenceText,
   fields: OfferFields,
   ruleset: Ruleset = RULESET,
 ): EvidenceSource {
+  const body = typeof letter === 'string' ? evidenceText(letter) : letter;
   const values: Record<string, string> = {};
   for (const [name, value] of Object.entries(fields)) {
     if (typeof value === 'string') values[name] = normalizeText(value).text;
@@ -40,16 +44,41 @@ export function evidenceSource(
     else if (Array.isArray(value))
       values[name] = normalizeText(value.map(describeItem).join(' ')).text;
   }
-  return { text: normalizedText, values, ruleset };
+  return { text: body.match, display: body.display, values, ruleset };
+}
+
+/**
+ * Checks a piece of evidence against the place it claims to come from, and returns it in its
+ * final form. A quote from the letter body is matched ignoring case, spacing and hidden
+ * characters, then returned as the letter wrote it, with its `start` and `end`. A quote from a
+ * named field must appear in that field and is returned as given. Returns null when the quote
+ * is not there.
+ */
+export function resolveEvidence(source: EvidenceSource, evidence: Evidence): Evidence | null {
+  const { field, quote, page } = evidence;
+  const paged = page === undefined ? {} : { page };
+  if (field === 'text') {
+    const found = findQuoteNormalized(source.text, evidenceText(quote).match);
+    if (found === null) return null;
+    return {
+      field,
+      quote: source.display.slice(found.start, found.end),
+      ...paged,
+      start: found.start,
+      end: found.end,
+    };
+  }
+  // A named field is short and exact, so a short quote such as a currency code is fine.
+  const normalized = normalizeText(quote).text;
+  const value = source.values[field];
+  return value !== undefined && normalized.length >= MIN_FIELD_QUOTE && value.includes(normalized)
+    ? { field, quote, ...paged }
+    : null;
 }
 
 /** True when the quote appears word for word in the place it claims to come from. */
 export function evidenceHolds(source: EvidenceSource, evidence: Evidence): boolean {
-  const quote = normalizeText(evidence.quote).text;
-  if (evidence.field === 'text') return findQuoteNormalized(source.text, quote) !== null;
-  // A named field is short and exact, so a short quote such as a currency code is fine.
-  const value = source.values[evidence.field];
-  return value !== undefined && quote.length >= MIN_FIELD_QUOTE && value.includes(quote);
+  return resolveEvidence(source, evidence) !== null;
 }
 
 export interface FlagOptions {
@@ -72,7 +101,8 @@ export function makeFlag(
   const signal = ruleset.signals.find((s) => s.id === signalId);
   if (!signal) throw new Error(`Unknown signal ${signalId}`);
   const kept = evidence
-    .filter((e) => evidenceHolds(source, e))
+    .map((e) => resolveEvidence(source, e))
+    .filter((e): e is Evidence => e !== null)
     .slice(0, ruleset.thresholds.maxEvidence);
   if (kept.length === 0) return null;
   const flag: Flag = {

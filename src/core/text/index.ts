@@ -1,3 +1,4 @@
+export { evidenceText, foldMatch, type EvidenceText } from './evidence-text.js';
 export { canonicalTextHash, normalizeText, type NormalizedText } from './normalize.js';
 export {
   findQuote,

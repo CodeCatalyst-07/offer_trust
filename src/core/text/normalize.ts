@@ -53,9 +53,9 @@ interface Pass {
  * right after each NFKC step, because NFKC can expand a character about 18 times, and the
  * work that follows must not run on the expanded text.
  */
-function pass(input: string): Pass {
+function pass(input: string, lower: boolean): Pass {
   const folded = truncate(input.normalize('NFKC'));
-  const lowered = truncate(folded.text.toLowerCase().normalize('NFKC'));
+  const lowered = truncate((lower ? folded.text.toLowerCase() : folded.text).normalize('NFKC'));
   const s = lowered.text;
   let out = '';
   let pendingSpace = false;
@@ -92,12 +92,21 @@ function pass(input: string): Pass {
  * The cap applies to the raw input and again after NFKC, which can expand text.
  */
 export function normalizeText(input: string): NormalizedText {
+  return normalizeWith(input, true);
+}
+
+/**
+ * The same pipeline as `normalizeText`, with lowercasing optional. `normalizeText` is the form
+ * every hash is taken from and must not change. The case-preserving form (`lower = false`) is
+ * what evidence quotes are cut from, so quotes read exactly as the letter wrote them.
+ */
+export function normalizeWith(input: string, lower: boolean): NormalizedText {
   const capped = truncate(input);
-  const first = pass(capped.text);
+  const first = pass(capped.text, lower);
   let text = first.text;
   let truncated = capped.truncated || first.truncated;
   for (let i = 1; i < MAX_PASSES; i++) {
-    const next = pass(text);
+    const next = pass(text, lower);
     truncated ||= next.truncated;
     if (next.text === text) break;
     text = next.text;

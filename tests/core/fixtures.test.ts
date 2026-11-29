@@ -2,7 +2,7 @@ import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { evidenceHolds, evidenceSource } from '../../src/core/flags.js';
-import { normalizeText } from '../../src/core/text/index.js';
+import { evidenceText, normalizeText } from '../../src/core/text/index.js';
 import { atLeast } from '../../scripts/dev/calibration-metrics.js';
 import { FIXTURES_DIR, analyzeFixture, loadFixtures } from '../../scripts/dev/fixture-input.js';
 import { fixtureLabelSchema } from '../../scripts/lib/fixture-label.js';
@@ -127,11 +127,17 @@ describe('every flag in every fixture quotes the letter word for word', () => {
   it.each(fixtures.map((f) => [f.label.id, f] as const))('%s', (_id, fixture) => {
     const result = analyzeFixture(fixture, fixtures);
     const source = evidenceSource(normalizeText(fixture.text).text, fixture.label.input.fields);
+    const display = evidenceText(fixture.text).display;
     for (const flag of result.flags) {
       expect(flagSchema.safeParse(flag).success).toBe(true);
       expect(flag.evidence.length, `${flag.id} has evidence`).toBeGreaterThan(0);
       for (const ev of flag.evidence) {
         expect(evidenceHolds(source, ev), `${flag.id}: "${ev.quote}" is in ${ev.field}`).toBe(true);
+        if (ev.field === 'text') {
+          expect(display.slice(ev.start, ev.end), `${flag.id} span`).toBe(ev.quote);
+        } else {
+          expect(ev.start, `${flag.id}: field quotes have no span`).toBeUndefined();
+        }
       }
     }
   });

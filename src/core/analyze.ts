@@ -16,6 +16,7 @@ import {
   sortFlags,
   validateLlmFlags,
 } from './scoring/index.js';
+import { evidenceText } from './text/evidence-text.js';
 import { normalizeText } from './text/normalize.js';
 import { skeletonHash } from './text/skeleton.js';
 import { verifyOffer, type IssuerRecord, type RegisteredTemplate } from './verification/index.js';
@@ -88,7 +89,7 @@ export function analyzeOffer(input: AnalyzeInput, deps: AnalyzeDeps): AnalysisRe
       verification.reasons.includes('template_known_domain'));
 
   const ctx = buildContext({
-    normalized,
+    evidence: evidenceText(input.text),
     fields: input.fields,
     verification,
     knownBad: input.knownBadIdentifiers ?? [],
