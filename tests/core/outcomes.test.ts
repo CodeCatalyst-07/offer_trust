@@ -60,7 +60,9 @@ describe('the outcome table', () => {
   });
 
   it('matches what the pipeline does: every fixture lands on a reachable row with its action', () => {
-    const fixtures = loadFixtures().filter((f) => groupOf(f.label) !== 'held-out-2');
+    const fixtures = loadFixtures().filter(
+      (f) => groupOf(f.label) !== 'held-out-2' && groupOf(f.label) !== 'held-out-3',
+    );
     const kindOf = (reasons: readonly string[]): string =>
       reasons.includes('matched')
         ? 'matched'

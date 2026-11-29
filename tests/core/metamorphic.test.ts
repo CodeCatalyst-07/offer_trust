@@ -13,7 +13,9 @@ import {
   loadFixtures,
 } from '../../scripts/dev/fixture-input.js';
 
-const fixtures = loadFixtures().filter((f) => f.label.group !== 'held-out-2');
+const fixtures = loadFixtures().filter(
+  (f) => f.label.group !== 'held-out-2' && f.label.group !== 'held-out-3',
+);
 const deps = { now: FIXTURE_NOW, pepper: FIXTURE_PEPPER };
 const byId = (n: number): Fixture => {
   const f = fixtures.find((x) => x.label.id.startsWith(String(n).padStart(3, '0')));

@@ -1,0 +1,34 @@
+{
+  "id": "098-hard-negative-bond-and-notice-buyout",
+  "klass": "genuine",
+  "level": null,
+  "heldOut": true,
+  "group": "held-out-3",
+  "description": "Service bond and notice-period buyout recovery only on leaving early.",
+  "intendedSignals": [],
+  "expect": {
+    "maxBand": "low",
+    "verification": "unverified"
+  },
+  "input": {
+    "role": "candidate",
+    "receivedVia": "email",
+    "fields": {
+      "candidateName": "Ananya Deshpande",
+      "companyName": "Acme Technologies Pvt Ltd",
+      "companyWebsite": "https://www.acme.test",
+      "roleTitle": "Backend Engineer",
+      "country": "India",
+      "currency": "INR",
+      "registeredAddress": "4 Orchard Road, Pune 411001",
+      "registrationNumber": "U72900PN2015PTC000101",
+      "baseSalary": 1100000,
+      "offerDate": "2026-03-03",
+      "joiningDate": "2026-04-02",
+      "acceptanceDeadline": "2026-03-24",
+      "signatoryName": "R. Menon",
+      "signatoryTitle": "Head of Talent",
+      "senderEmail": "hr@acme.test"
+    }
+  }
+}

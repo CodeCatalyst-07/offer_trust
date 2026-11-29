@@ -16,11 +16,14 @@ import { atLeast } from '../../scripts/dev/calibration-metrics.js';
 import {
   FIXTURES_DIR,
   HELD_OUT_2_LOCK,
+  HELD_OUT_3_LOCK,
   analyzeFixture,
   heldOut2Unlocked,
+  heldOut3Unlocked,
   loadAllFixtures,
   loadFixtures,
   unlockHeldOut2,
+  unlockHeldOut3,
 } from '../../scripts/dev/fixture-input.js';
 import { fixtureLabelSchema, groupOf } from '../../scripts/lib/fixture-label.js';
 import { buildFixtures, renderFixtureFiles } from '../../scripts/lib/fixtures/index.js';
@@ -29,10 +32,12 @@ import { analysisResultSchema, flagSchema } from '../../src/shared/index.js';
 /** Every letter, for checks about the set itself. Reading a letter is not analysing it. */
 const fixtures = loadAllFixtures();
 /**
- * The letters whose labels the tests assert. held-out-2 is never in this set, even after the
- * ruleset is frozen: a miss on a held-out letter is a result to report, not a failing test.
+ * The letters whose labels the tests assert. held-out-2 and held-out-3 are never in this set,
+ * even after the ruleset is frozen: a miss on a held-out letter is a result to report, not a failing test.
  */
-const analyzable = loadFixtures().filter((f) => f.label.group !== 'held-out-2');
+const analyzable = loadFixtures().filter(
+  (f) => f.label.group !== 'held-out-2' && f.label.group !== 'held-out-3',
+);
 
 describe('the fixture set', () => {
   const count = (pick: (f: (typeof fixtures)[number]) => boolean): number =>
@@ -52,10 +57,12 @@ describe('the fixture set', () => {
     expect(count((f) => first(f) && f.label.heldOut && f.label.klass === 'genuine')).toBe(5);
     expect(count((f) => first(f) && f.label.heldOut && f.label.klass === 'fake')).toBe(5);
   });
-  it('gives every letter after the first fifty a group, and marks held-out-2 as held out', () => {
+  it('gives every letter after the first fifty a group, and marks held-out-2/3 as held out', () => {
     for (const f of fixtures.filter((x) => !first(x))) {
-      expect(['tuning-2', 'held-out-2']).toContain(f.label.group);
-      expect(f.label.heldOut).toBe(f.label.group === 'held-out-2');
+      expect(['tuning-2', 'held-out-2', 'held-out-3']).toContain(f.label.group);
+      expect(f.label.heldOut).toBe(
+        f.label.group === 'held-out-2' || f.label.group === 'held-out-3',
+      );
     }
   });
   it('numbers the files from 001 with unique ids', () => {
@@ -229,40 +236,59 @@ describe('the later groups', () => {
     }
   });
 
-  it('does not let loadFixtures return held-out-2 letters until the ruleset is frozen', () => {
+  it('has held-out-3 with at least 12 letters, half genuine hard negatives and half fakes', () => {
+    const letters = inGroup('held-out-3');
+    expect(letters.length).toBeGreaterThanOrEqual(12);
+    expect(genuineOf(letters)).toHaveLength(fakesOf(letters).length);
+    expect(genuineOf(letters).every((f) => f.label.id.includes('hard-negative'))).toBe(true);
+    expect(letters.every((f) => f.label.heldOut)).toBe(true);
+    const evasive = fakesOf(letters).filter((f) => f.label.id.includes('evasive'));
+    expect(evasive.length).toBeGreaterThanOrEqual(3);
+  });
+
+  it('does not let loadFixtures return held-out-2 or held-out-3 letters until frozen', () => {
     const analysable = loadFixtures();
     if (!heldOut2Unlocked()) {
       expect(analysable.some((f) => f.label.group === 'held-out-2')).toBe(false);
     }
+    if (!heldOut3Unlocked()) {
+      expect(analysable.some((f) => f.label.group === 'held-out-3')).toBe(false);
+    }
     expect(analysable.length).toBeGreaterThanOrEqual(
-      fixtures.length - inGroup('held-out-2').length,
+      fixtures.length - inGroup('held-out-2').length - inGroup('held-out-3').length,
     );
   });
 });
 
-describe('the held-out-2 lock', () => {
+describe('the held-out-2 and held-out-3 locks', () => {
   const heldOut = fixtures.filter((f) => f.label.group === 'held-out-2');
+  const heldOut3 = fixtures.filter((f) => f.label.group === 'held-out-3');
   const withCopy = (run: (dir: string) => void): void => {
     const dir = mkdtempSync(join(tmpdir(), 'offertrust-fixtures-'));
     try {
       cpSync(FIXTURES_DIR, dir, { recursive: true });
       rmSync(join(dir, HELD_OUT_2_LOCK), { force: true });
+      rmSync(join(dir, HELD_OUT_3_LOCK), { force: true });
       run(dir);
     } finally {
       rmSync(dir, { recursive: true, force: true });
     }
   };
 
-  it('refuses to analyse a held-out-2 letter while there is no lock', () => {
+  it('refuses to analyse a held-out-2 or held-out-3 letter while there is no lock', () => {
     withCopy((dir) => {
       expect(heldOut2Unlocked(dir)).toBe(false);
+      expect(heldOut3Unlocked(dir)).toBe(false);
       const letter = heldOut[0];
       expect(letter).toBeDefined();
       if (letter) expect(() => analyzeFixture(letter, fixtures, dir)).toThrow(/held-out-2/u);
+      const letter3 = heldOut3[0];
+      expect(letter3).toBeDefined();
+      if (letter3) expect(() => analyzeFixture(letter3, fixtures, dir)).toThrow(/held-out-3/u);
     });
   });
 
-  it('analyses it once the ruleset is frozen, and not after anything changes', () => {
+  it('analyses held-out-2 and held-out-3 once frozen, and not after anything changes', () => {
     withCopy((dir) => {
       unlockHeldOut2(dir);
       expect(heldOut2Unlocked(dir)).toBe(true);
@@ -281,12 +307,20 @@ describe('the held-out-2 lock', () => {
       const edited = join(dir, 'letters', `${heldOut[0]?.label.id ?? ''}.txt`);
       writeFileSync(edited, `${readFileSync(edited, 'utf8')} edited`, 'utf8');
       expect(heldOut2Unlocked(dir)).toBe(false);
+
+      unlockHeldOut3(dir);
+      expect(heldOut3Unlocked(dir)).toBe(true);
+      const letter3 = heldOut3[0];
+      if (letter3) expect(analyzeFixture(letter3, fixtures, dir).flags).toBeDefined();
+      const edited3 = join(dir, 'letters', `${heldOut3[0]?.label.id ?? ''}.txt`);
+      writeFileSync(edited3, `${readFileSync(edited3, 'utf8')} edited`, 'utf8');
+      expect(heldOut3Unlocked(dir)).toBe(false);
     });
   });
 
-  it('has no lock file in the repository until the ruleset is frozen', () => {
-    // Replaced by the real check in the calibration commit, which adds the lock.
+  it('matches lock file presence with unlock state in the repository', () => {
     expect(existsSync(join(FIXTURES_DIR, HELD_OUT_2_LOCK))).toBe(heldOut2Unlocked());
+    expect(existsSync(join(FIXTURES_DIR, HELD_OUT_3_LOCK))).toBe(heldOut3Unlocked());
   });
 });
 

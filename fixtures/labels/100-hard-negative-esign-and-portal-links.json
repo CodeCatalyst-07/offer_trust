@@ -1,0 +1,40 @@
+{
+  "id": "100-hard-negative-esign-and-portal-links",
+  "klass": "genuine",
+  "level": null,
+  "heldOut": true,
+  "group": "held-out-3",
+  "description": "Uses outside e-signature and candidate portal links for onboarding.",
+  "intendedSignals": [
+    "link_domain_differs"
+  ],
+  "expect": {
+    "maxBand": "low",
+    "verification": "unverified"
+  },
+  "input": {
+    "role": "candidate",
+    "receivedVia": "email",
+    "fields": {
+      "candidateName": "Shreya Banerjee",
+      "companyName": "Initech Software Ltd",
+      "companyWebsite": "https://www.initech.test",
+      "roleTitle": "Solutions Architect",
+      "country": "India",
+      "currency": "INR",
+      "registeredAddress": "77 Hill Street, Hyderabad 500001",
+      "registrationNumber": "U72900TG2010PLC000303",
+      "baseSalary": 1650000,
+      "offerDate": "2026-03-03",
+      "joiningDate": "2026-04-02",
+      "acceptanceDeadline": "2026-03-24",
+      "signatoryName": "R. Menon",
+      "signatoryTitle": "Head of Talent",
+      "senderEmail": "talent@initech.test",
+      "urls": [
+        "https://sign.example.org/initech/offer-441",
+        "https://portal.example.com/initech/docs"
+      ]
+    }
+  }
+}

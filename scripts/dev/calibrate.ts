@@ -23,10 +23,10 @@ import {
 } from './calibration-metrics.js';
 import {
   analyzeFixture,
-  heldOut2Unlocked,
+  heldOut3Unlocked,
   loadAllFixtures,
   loadFixtures,
-  unlockHeldOut2,
+  unlockHeldOut3,
 } from './fixture-input.js';
 
 const tuningOnly = process.argv.includes('--tuning');
@@ -34,10 +34,10 @@ const final = process.argv.includes('--final');
 if (tuningOnly && final) throw new Error('Use --tuning or --final, not both.');
 
 if (final) {
-  if (heldOut2Unlocked()) {
-    throw new Error('held-out-2 is already unlocked for this ruleset. It is analysed only once.');
+  if (heldOut3Unlocked()) {
+    throw new Error('held-out-3 is already unlocked for this ruleset. It is analysed only once.');
   }
-  unlockHeldOut2();
+  unlockHeldOut3();
 }
 
 const everything = loadAllFixtures();
@@ -52,7 +52,7 @@ const rowsOf = (...groups: string[]): Row[] =>
 console.log(`Ruleset ${RULESET.version}`);
 console.log(
   `${everything.length} letters on disk, ${all.length} analysed in this run${
-    all.length < everything.length ? ' (held-out-2 is locked and is not analysed)' : ''
+    all.length < everything.length ? ' (locked held-out sets are not analysed)' : ''
   }.`,
 );
 console.log('All letters are synthetic and written by the same author: these numbers show');
@@ -65,7 +65,7 @@ console.log(
   `\nLetters that disagree with their label (tuning sets):\n${notes.length > 0 ? notes.map((n) => `  ${n}`).join('\n') : '  none'}`,
 );
 
-const rows = tuningOnly ? tuning : [...tuning, ...rowsOf('held-out', 'held-out-2')];
+const rows = tuningOnly ? tuning : [...tuning, ...rowsOf('held-out', 'held-out-2', 'held-out-3')];
 console.log('\n== Headline numbers ==');
 for (const set of reportSets(rows)) {
   if (set.rows.length === 0) {

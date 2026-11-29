@@ -1,0 +1,34 @@
+{
+  "id": "099-hard-negative-otp-warning-and-joining-ids",
+  "klass": "genuine",
+  "level": null,
+  "heldOut": true,
+  "group": "held-out-3",
+  "description": "Security warning against sharing OTP/PIN plus ID checklist for the first day.",
+  "intendedSignals": [],
+  "expect": {
+    "maxBand": "low",
+    "verification": "unverified"
+  },
+  "input": {
+    "role": "candidate",
+    "receivedVia": "email",
+    "fields": {
+      "candidateName": "Pranav Kulkarni",
+      "companyName": "Globex Systems Pvt Ltd",
+      "companyWebsite": "https://www.globex.test",
+      "roleTitle": "QA Engineer",
+      "country": "India",
+      "currency": "INR",
+      "registeredAddress": "18 Lake View, Bengaluru 560001",
+      "registrationNumber": "U72200KA2012PTC000202",
+      "baseSalary": 720000,
+      "offerDate": "2026-03-03",
+      "joiningDate": "2026-04-02",
+      "acceptanceDeadline": "2026-03-24",
+      "signatoryName": "R. Menon",
+      "signatoryTitle": "Head of Talent",
+      "senderEmail": "hr@globex.test"
+    }
+  }
+}

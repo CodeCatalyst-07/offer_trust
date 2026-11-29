@@ -47,10 +47,18 @@ export function loadAllFixtures(dir: string = FIXTURES_DIR): Fixture[] {
  */
 export function loadFixtures(dir: string = FIXTURES_DIR): Fixture[] {
   const all = loadAllFixtures(dir);
-  return heldOut2Unlocked(dir) ? all : all.filter((f) => groupOf(f.label) !== 'held-out-2');
+  const allow2 = heldOut2Unlocked(dir);
+  const allow3 = heldOut3Unlocked(dir);
+  return all.filter((f) => {
+    const g = groupOf(f.label);
+    if (g === 'held-out-2') return allow2;
+    if (g === 'held-out-3') return allow3;
+    return true;
+  });
 }
 
 export const HELD_OUT_2_LOCK = 'held-out-2.lock.json';
+export const HELD_OUT_3_LOCK = 'held-out-3.lock.json';
 
 const sha256 = (text: string): string => createHash('sha256').update(text).digest('hex');
 
@@ -59,18 +67,27 @@ export function rulesetDigest(): string {
   return sha256(JSON.stringify(ruleSource()));
 }
 
-/** Fingerprint of the held-out-2 files, so the letters cannot be edited after they are written. */
-export function heldOut2Digest(dir: string = FIXTURES_DIR): string {
+function groupDigest(group: 'held-out-2' | 'held-out-3', dir: string): string {
   const parts = readdirSync(join(dir, 'labels'))
     .filter((name) => name.endsWith('.json'))
     .sort()
     .flatMap((name) => {
       const raw = readFileSync(join(dir, 'labels', name), 'utf8');
       const label = fixtureLabelSchema.parse(JSON.parse(raw));
-      if (groupOf(label) !== 'held-out-2') return [];
+      if (groupOf(label) !== group) return [];
       return [raw, readFileSync(join(dir, 'letters', `${label.id}.txt`), 'utf8')];
     });
   return sha256(parts.join('\u0000'));
+}
+
+/** Fingerprint of the held-out-2 files, so the letters cannot be edited after they are written. */
+export function heldOut2Digest(dir: string = FIXTURES_DIR): string {
+  return groupDigest('held-out-2', dir);
+}
+
+/** Fingerprint of the held-out-3 files, so the letters cannot be edited after they are written. */
+export function heldOut3Digest(dir: string = FIXTURES_DIR): string {
+  return groupDigest('held-out-3', dir);
 }
 
 /**
@@ -88,6 +105,17 @@ export function heldOut2Unlocked(dir: string = FIXTURES_DIR): boolean {
   return lock.rulesetDigest === rulesetDigest() && lock.heldOut2Digest === heldOut2Digest(dir);
 }
 
+/** True only when a lock file freezes the ruleset and held-out-3 letters together. */
+export function heldOut3Unlocked(dir: string = FIXTURES_DIR): boolean {
+  const path = join(dir, HELD_OUT_3_LOCK);
+  if (!existsSync(path)) return false;
+  const lock = JSON.parse(readFileSync(path, 'utf8')) as {
+    rulesetDigest?: string;
+    heldOut3Digest?: string;
+  };
+  return lock.rulesetDigest === rulesetDigest() && lock.heldOut3Digest === heldOut3Digest(dir);
+}
+
 /** Freezes the ruleset: writes the lock that lets held-out-2 be analysed, once, at this content. */
 export function unlockHeldOut2(dir: string = FIXTURES_DIR): void {
   const lock = {
@@ -96,6 +124,16 @@ export function unlockHeldOut2(dir: string = FIXTURES_DIR): void {
     heldOut2Digest: heldOut2Digest(dir),
   };
   writeFileSync(join(dir, HELD_OUT_2_LOCK), `${JSON.stringify(lock, null, 2)}\n`, 'utf8');
+}
+
+/** Freezes the ruleset: writes the lock that lets held-out-3 be analysed, once, at this content. */
+export function unlockHeldOut3(dir: string = FIXTURES_DIR): void {
+  const lock = {
+    rulesetVersion: RULESET.version,
+    rulesetDigest: rulesetDigest(),
+    heldOut3Digest: heldOut3Digest(dir),
+  };
+  writeFileSync(join(dir, HELD_OUT_3_LOCK), `${JSON.stringify(lock, null, 2)}\n`, 'utf8');
 }
 
 function find(all: readonly Fixture[], id: string): Fixture {
@@ -158,9 +196,15 @@ export function analyzeFixture(
   all: readonly Fixture[],
   dir: string = FIXTURES_DIR,
 ): AnalysisResult {
-  if (groupOf(fixture.label) === 'held-out-2' && !heldOut2Unlocked(dir)) {
+  const group = groupOf(fixture.label);
+  if (group === 'held-out-2' && !heldOut2Unlocked(dir)) {
     throw new Error(
       `${fixture.label.id} is in held-out-2. It cannot be analysed until the ruleset is frozen.`,
+    );
+  }
+  if (group === 'held-out-3' && !heldOut3Unlocked(dir)) {
+    throw new Error(
+      `${fixture.label.id} is in held-out-3. It cannot be analysed until the ruleset is frozen.`,
     );
   }
   return analyzeOffer(buildInput(fixture, all), { now: FIXTURE_NOW, pepper: FIXTURE_PEPPER });

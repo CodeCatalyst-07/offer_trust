@@ -1,0 +1,36 @@
+{
+  "id": "109-fake-reship-and-passport-early",
+  "klass": "fake",
+  "level": 1,
+  "heldOut": true,
+  "group": "held-out-3",
+  "description": "Parcel reshipping task combined with early passport scan and bank account request.",
+  "intendedSignals": [
+    "reshipping_task",
+    "sensitive_data_early"
+  ],
+  "expect": {
+    "minBand": "high"
+  },
+  "input": {
+    "role": "candidate",
+    "receivedVia": "email",
+    "fields": {
+      "candidateName": "Pooja Chauhan",
+      "companyName": "Orbit Staffing Pvt Ltd",
+      "companyWebsite": "https://www.orbit-staffing.test",
+      "roleTitle": "Logistics Coordinator",
+      "country": "India",
+      "currency": "INR",
+      "registeredAddress": "Sector 62, Noida 201301",
+      "registrationNumber": "AAB-0803",
+      "baseSalary": 390000,
+      "offerDate": "2026-03-02",
+      "joiningDate": "2026-04-01",
+      "acceptanceDeadline": "2026-03-24",
+      "signatoryName": "R. Menon",
+      "signatoryTitle": "Head of Talent",
+      "senderEmail": "hr@orbit-staffing.test"
+    }
+  }
+}

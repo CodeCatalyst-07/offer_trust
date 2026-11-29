@@ -15,7 +15,7 @@ export const KLASSES = ['genuine', 'fake', 'duplicate', 'injection'] as const;
  * Which set a letter belongs to. `tuning` and `held-out` are the first fifty letters.
  * `tuning-2` may be used for tuning. `held-out-2` must not be analysed until the ruleset is frozen.
  */
-export const GROUPS = ['tuning', 'held-out', 'tuning-2', 'held-out-2'] as const;
+export const GROUPS = ['tuning', 'held-out', 'tuning-2', 'held-out-2', 'held-out-3'] as const;
 export const groupSchema = z.enum(GROUPS);
 export type Group = z.infer<typeof groupSchema>;
 

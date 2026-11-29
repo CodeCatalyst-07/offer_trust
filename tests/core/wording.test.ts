@@ -58,7 +58,9 @@ describe('user-facing wording never says the document is fake', () => {
   });
 
   it('holds for the explanations produced for every fixture, with their values filled in', () => {
-    const fixtures = loadFixtures().filter((f) => groupOf(f.label) !== 'held-out-2');
+    const fixtures = loadFixtures().filter(
+      (f) => groupOf(f.label) !== 'held-out-2' && groupOf(f.label) !== 'held-out-3',
+    );
     const found = fixtures.flatMap((f) => {
       const result = analyzeFixture(f, fixtures);
       return [

@@ -243,6 +243,7 @@ export function reportSets(rows: readonly Row[]): { name: string; rows: Row[] }[
     { name: '  of which tuning-2', rows: of('tuning-2') },
     { name: 'Held-out (the first ten)', rows: of('held-out') },
     { name: 'Held-out-2', rows: of('held-out-2') },
+    { name: 'Held-out-3', rows: of('held-out-3') },
     { name: 'Overall', rows: [...rows] },
   ];
 }
