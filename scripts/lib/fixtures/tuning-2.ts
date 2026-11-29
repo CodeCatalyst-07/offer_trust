@@ -243,5 +243,34 @@ export function tuning2Fixtures(): Fixture[] {
         offerDate: '2026-03-02', senderEmail: 'hr@orbit-staffing.test', templateSeed: 93,
         extras: ['Pay the training fee of INR 8,000 to secure your registration and seat under our standard bond.'] }),
     }),
+    // ---- C2 carry-over: credential_request and negation ----
+    make({
+      ...genuine, n: 94, slug: 'hard-negative-otp-security-notice', intended: [],
+      description: 'Security reminder telling the candidate never to share an OTP, PIN or password with anyone.',
+      letter: buildLetter({ company: C.acme, candidate: 'Ritika Sen', role: 'Security Analyst', ...salary(980000),
+        offerDate: '2026-03-03', senderEmail: 'hr@acme.test', templateSeed: 94,
+        extras: ['Security reminder: do not share your OTP, ATM PIN or net banking password with anyone, including staff.'] }),
+    }),
+    make({
+      ...fake, n: 95, slug: 'fake-credential-upi-pin-after-joining', level: 1, intended: ['credential_request'], expect: HIGH,
+      description: 'Asks for UPI PIN and CVV even while mentioning onboarding after joining.',
+      letter: buildLetter({ company: C.nova, candidate: 'Tarun Khanna', role: 'Finance Associate', ...salary(460000),
+        offerDate: '2026-03-02', senderEmail: 'hr@nova-careers.test', templateSeed: 95,
+        extras: ['On your first day after joining, share your UPI PIN and CVV with payroll verification.'] }),
+    }),
+    make({
+      ...fake, n: 96, slug: 'fake-credential-netbanking-and-card', level: 1, intended: ['credential_request'], expect: HIGH,
+      description: 'Asks for net-banking password and debit card number to set up salary account.',
+      letter: buildLetter({ company: C.zenith, candidate: 'Shruti Joshi', role: 'Operations Associate', ...salary(400000),
+        offerDate: '2026-03-02', senderEmail: 'hr@zenith-hiring.test', templateSeed: 96,
+        extras: ['Please provide your debit card number and net banking password to activate salary transfers.'] }),
+    }),
+    make({
+      ...fake, n: 97, slug: 'fake-credential-otp-reply', level: 2, intended: ['credential_request'], expect: HIGH,
+      description: 'Asks the candidate to reply with an OTP to confirm onboarding.',
+      letter: buildLetter({ company: C.orbit, candidate: 'Kunal Mehta', role: 'Support Executive', ...salary(360000),
+        offerDate: '2026-03-02', senderEmail: 'hr@orbit-staffing.test', templateSeed: 97,
+        extras: ['Reply today with the OTP sent to your mobile so we can confirm your employee portal access.'] }),
+    }),
   ];
 }

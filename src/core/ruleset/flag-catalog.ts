@@ -55,6 +55,11 @@ export const FLAG_CATALOG: Readonly<Record<string, Plain>> = {
     matters: 'Criminals use these details to take over accounts or to open loans in your name.',
     todo: "Do not send ID or bank details yet. Share them only through the company's official process after you have joined.",
   },
+  credential_request: {
+    saw: 'The letter asks for a one-time code, password, card number, or banking PIN.',
+    matters: 'No real employer ever needs your banking credentials, card details, or one-time codes.',
+    todo: 'Do not share any password, PIN, card number, or one-time code with the sender.',
+  },
   registry_blacklisted: {
     saw: 'A contact detail or link in this letter is on our list of reported identifiers.',
     matters: 'Other people reported it, and the evidence was reviewed.',

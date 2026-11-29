@@ -85,6 +85,15 @@ export const SIGNALS: readonly Signal[] = [
       'Some employers collect ID for background checks after acceptance. Cues such as "on your first day" are excluded.',
   },
   {
+    id: 'credential_request',
+    ruleId: 'sensitive_data',
+    title: 'Banking credentials, card numbers, PINs, passwords or OTPs are requested',
+    weight: 0.7,
+    severity: 'high',
+    falsePositiveNote:
+      'A security warning telling the candidate not to share an OTP or password; negation cues in the same sentence cancel the match.',
+  },
+  {
     id: 'registry_blacklisted',
     ruleId: 'registry_hit',
     title: 'An email, phone, domain or link matches a blacklisted identifier',

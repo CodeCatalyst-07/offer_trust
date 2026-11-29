@@ -205,7 +205,33 @@ describe('sensitive data requested early', () => {
   });
 
   it('flags a Hindi request', () => {
-    expect(ids(sensitiveData, 'अपना बैंक खाता संख्या और ओटीपी भेजें।')).toEqual(['sensitive_data_early']);
+    expect(ids(sensitiveData, 'अपना बैंक खाता संख्या और ओटीपी भेजें।')).toEqual([
+      'sensitive_data_early',
+      'credential_request',
+    ]);
+  });
+
+  it('flags credential requests at any position in the letter, including after joining', () => {
+    for (const text of [
+      'Reply today with your OTP to activate your employee account.',
+      'On your first day after joining, share your UPI PIN and CVV with HR.',
+      'Please provide your net banking password and debit card number.',
+      'अपना एटीएम पिन और पासवर्ड साझा करें।',
+    ]) {
+      expect(ids(sensitiveData, text), text).toEqual(['credential_request']);
+      expectGood(sensitiveData, text);
+    }
+  });
+
+  it('does not flag benign security warnings telling candidates not to share credentials', () => {
+    for (const text of [
+      'Do not share your OTP with anyone.',
+      'We will never ask you to send your ATM PIN, CVV, or net banking password.',
+      'Never disclose your UPI PIN or card number to anyone.',
+      'अपना ओटीपी किसी को न बताएं और पासवर्ड साझा न करें।',
+    ]) {
+      expect(ids(sensitiveData, text), text).toEqual([]);
+    }
   });
 });
 

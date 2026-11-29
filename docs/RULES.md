@@ -43,6 +43,7 @@ explanation, but it never decides a score on its own.
 | `domain_differs_from_website` | sender_domain | The sender domain differs from the company website | 0.35 | medium | Companies that use a separate domain for recruiting or an agency that sends on their behalf. |
 | `lookalike_domain` | sender_domain | The sender domain looks like a verified domain but is not the same | 0.7 | high | An unrelated company whose name is one character away from a verified one. |
 | `sensitive_data_early` | sensitive_data | Identity or bank details are requested before joining | 0.5 | medium | Some employers collect ID for background checks after acceptance. Cues such as "on your first day" are excluded. |
+| `credential_request` | sensitive_data | Banking credentials, card numbers, PINs, passwords or OTPs are requested | 0.7 | high | A security warning telling the candidate not to share an OTP or password; negation cues in the same sentence cancel the match. |
 | `registry_blacklisted` | registry_hit | An email, phone, domain or link matches a blacklisted identifier | 0.6 | high | A shared or recycled phone number or domain that was listed in error. |
 | `weekday_date_mismatch` | inconsistency | A weekday does not match its date | 0.2 | low | Typing mistakes happen in real letters. |
 | `joining_before_offer` | inconsistency | The joining date is before the offer date | 0.25 | low | A back-dated offer for someone who already started work. |
@@ -74,9 +75,11 @@ Every list in every language is applied to every letter. There is no language de
 | `payment_upfront` | 21 phrases, 0 patterns | 9 phrases, 0 patterns |
 | `check_overpayment` | 15 phrases, 2 patterns | 4 phrases, 0 patterns |
 | `reshipping` | 9 phrases, 1 patterns | 2 phrases, 0 patterns |
-| `sensitive_request` | 21 phrases, 1 patterns | 6 phrases, 0 patterns |
+| `sensitive_request` | 13 phrases, 1 patterns | 3 phrases, 0 patterns |
 | `sensitive_benign` | 13 phrases, 0 patterns | 3 phrases, 0 patterns |
-| `request_verb` | 13 phrases, 0 patterns | 5 phrases, 0 patterns |
+| `credential_request` | 17 phrases, 1 patterns | 11 phrases, 0 patterns |
+| `credential_negation` | 25 phrases, 1 patterns | 5 phrases, 0 patterns |
+| `request_verb` | 13 phrases, 1 patterns | 5 phrases, 0 patterns |
 | `urgency_pressure` | 37 phrases, 1 patterns | 5 phrases, 0 patterns |
 | `injection` | 21 phrases, 2 patterns | 2 phrases, 0 patterns |
 

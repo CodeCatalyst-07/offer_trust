@@ -30,6 +30,8 @@ export const LIST_NAMES = [
   'reshipping',
   'sensitive_request',
   'sensitive_benign',
+  'credential_request',
+  'credential_negation',
   'request_verb',
   'urgency_pressure',
   'injection',

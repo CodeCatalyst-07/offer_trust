@@ -140,10 +140,6 @@ const KNOWN_MISSES: Readonly<
     reason: 'The word "urgent" raises the urgency signal. Its weight keeps the band low.',
     holds: (r) => r.flags.some((f) => f.id === 'urgency_pressure') && r.band === 'low',
   },
-  '070-fake-sensitive-aadhaar-and-otp': {
-    reason: 'Aadhaar number, bank account and OTP together reach medium, not high.',
-    holds: (r) => r.band === 'medium',
-  },
 };
 
 describe('golden results: every fixture behaves as its label says', () => {
