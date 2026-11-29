@@ -33,7 +33,9 @@ export const senderDomain: Rule = (ctx) => {
     const p = parseHost(d);
     return p.ok && p.value.registrableDomain === domain;
   });
-  const lookalike = isVerified ? null : findLookalike(host.value, ctx.verifiedDomains);
+  const lookalike = isVerified
+    ? null
+    : findLookalike(host.value, ctx.verifiedDomains, ctx.ruleset.homoglyphs);
   if (lookalike) add('lookalike_domain', [address], { domain: lookalike.verifiedDomain });
 
   const freeMail = ctx.ruleset.freeMailDomains.includes(domain);

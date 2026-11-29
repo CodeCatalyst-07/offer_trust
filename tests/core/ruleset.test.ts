@@ -18,9 +18,9 @@ import { gradeLevel, verdictWordsIn } from './helpers/readability.js';
 const source = (): Record<string, unknown> =>
   structuredClone(ruleSource()) as Record<string, unknown>;
 
-describe('the 2026.11.4 ruleset', () => {
+describe('the 2026.11.5 ruleset', () => {
   it('validates and carries its version', () => {
-    expect(RULESET.version).toBe('2026.11.4');
+    expect(RULESET.version).toBe('2026.11.5');
     expect(RULESET.signals.length).toBeGreaterThanOrEqual(25);
   });
 
@@ -51,6 +51,21 @@ describe('the 2026.11.4 ruleset', () => {
     expect(parseRuleset(withTable([{ names: [], currencies: ['INR'] }])).ok).toBe(false);
     const twice = [...ok, { names: ['india'], currencies: ['USD'] }];
     expect(parseRuleset(withTable(twice)).ok).toBe(false);
+  });
+
+  it('keeps the homoglyph table in data, and validates it', () => {
+    expect(RULESET.homoglyphs['\u0430']).toBe('a');
+    expect(RULESET.homoglyphs['0']).toBe('o');
+    const withTable = (table: unknown): Record<string, unknown> => ({
+      ...source(),
+      homoglyphs: table,
+    });
+    expect(parseRuleset(withTable({ '\u0430': 'a' })).ok).toBe(true);
+    expect(parseRuleset(withTable({})).ok).toBe(true);
+    expect(parseRuleset(withTable({ ab: 'a' })).ok).toBe(false);
+    expect(parseRuleset(withTable({ '\u0430': 'A' })).ok).toBe(false);
+    expect(parseRuleset(withTable({ '\u0430': 'ab' })).ok).toBe(false);
+    expect(parseRuleset(withTable({ a: 'a' })).ok).toBe(false);
   });
 
   it('has unique signal ids, valid weights and a note on each', () => {
@@ -289,7 +304,7 @@ describe('renderRulesDoc', () => {
 
   it('lists every signal with its weight', () => {
     for (const s of RULESET.signals) expect(doc).toContain(`\`${s.id}\``);
-    expect(doc).toContain('Ruleset version: **2026.11.4**');
+    expect(doc).toContain('Ruleset version: **2026.11.5**');
   });
 
   it('says that synthetic calibration proves consistency, not accuracy', () => {

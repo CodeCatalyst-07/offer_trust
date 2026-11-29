@@ -8,45 +8,16 @@ export interface Lookalike {
   readonly technique: LookalikeTechnique;
 }
 
-/** Characters that look like a basic Latin letter. Cyrillic, Greek and a few Latin forms. */
-const CONFUSABLE: Readonly<Record<string, string>> = {
-  а: 'a',
-  с: 'c',
-  е: 'e',
-  о: 'o',
-  р: 'p',
-  х: 'x',
-  у: 'y',
-  і: 'i',
-  ј: 'j',
-  ѕ: 's',
-  һ: 'h',
-  ԁ: 'd',
-  ӏ: 'l',
-  ο: 'o',
-  α: 'a',
-  ν: 'v',
-  ρ: 'p',
-  ι: 'i',
-  υ: 'u',
-  κ: 'k',
-  τ: 't',
-  ı: 'i',
-  ɑ: 'a',
-  ɡ: 'g',
-  ǀ: 'l',
-  '0': 'o',
-  '1': 'l',
-  '|': 'l',
-};
+/** The homoglyph table: a character that imitates a Latin letter, and that letter. It is ruleset data. */
+export type HomoglyphTable = Readonly<Record<string, string>>;
 
 /**
  * A canonical form for visual comparison: confusable characters are folded to Latin letters,
  * and the usual letter pairs (rn, vv, cl) to the single letter they imitate.
  */
-export function visualSkeleton(domain: string): string {
+export function visualSkeleton(domain: string, homoglyphs: HomoglyphTable): string {
   let out = '';
-  for (const ch of domain.toLowerCase()) out += CONFUSABLE[ch] ?? ch;
+  for (const ch of domain.toLowerCase()) out += homoglyphs[ch] ?? ch;
   return out.replaceAll('rn', 'm').replaceAll('vv', 'w').replaceAll('cl', 'd');
 }
 
@@ -88,13 +59,17 @@ export function boundedDistance(a: string, b: string, max: number): number {
 const MIN_TYPO_LABEL = 5;
 const MIN_BRAND_LABEL = 4;
 
-function compare(candidate: ParsedHost, verified: ParsedHost): LookalikeTechnique | null {
+function compare(
+  candidate: ParsedHost,
+  verified: ParsedHost,
+  homoglyphs: HomoglyphTable,
+): LookalikeTechnique | null {
   const cLabel = toLabel(candidate);
   const vLabel = toLabel(verified);
   if (cLabel === null || vLabel === null) return null;
   const sameSuffix = candidate.publicSuffix === verified.publicSuffix;
-  const cSkeleton = visualSkeleton(cLabel);
-  const vSkeleton = visualSkeleton(vLabel);
+  const cSkeleton = visualSkeleton(cLabel, homoglyphs);
+  const vSkeleton = visualSkeleton(vLabel, homoglyphs);
   if (sameSuffix && cSkeleton === vSkeleton) return 'homoglyph';
   if (cLabel === vLabel && !sameSuffix) return 'tld_swap';
   if (
@@ -132,6 +107,7 @@ function toLabel(host: ParsedHost): string | null {
 export function findLookalike(
   candidate: ParsedHost,
   verifiedDomains: readonly string[],
+  homoglyphs: HomoglyphTable,
 ): Lookalike | null {
   if (candidate.registrableDomain === null || candidate.isIp) return null;
   const verifiedHosts: { domain: string; host: ParsedHost }[] = [];
@@ -143,7 +119,7 @@ export function findLookalike(
   }
   if (verifiedHosts.some((v) => v.domain === candidate.registrableDomain)) return null;
   for (const { domain, host } of verifiedHosts) {
-    const technique = compare(candidate, host);
+    const technique = compare(candidate, host, homoglyphs);
     if (technique !== null) return { verifiedDomain: domain, technique };
   }
   return null;

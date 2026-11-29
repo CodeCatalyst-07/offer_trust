@@ -10,6 +10,7 @@ import {
   visualSkeleton,
   type ParsedHost,
 } from '../../src/core/net/index.js';
+import { RULESET } from '../../src/core/ruleset/index.js';
 import { runOnAdversarial } from './helpers/adversarial.js';
 
 function host(input: string): ParsedHost {
@@ -138,12 +139,12 @@ describe('boundedDistance', () => {
 
 describe('visualSkeleton', () => {
   it('folds the usual tricks', () => {
-    expect(visualSkeleton('acrne')).toBe('acme');
-    expect(visualSkeleton('vvork')).toBe('work');
-    expect(visualSkeleton('acm\u0435')).toBe('acme');
-    expect(visualSkeleton('acm3')).toBe('acm3');
-    expect(visualSkeleton('hire0ne')).toBe('hireone');
-    expect(visualSkeleton('b1g')).toBe('blg');
+    expect(visualSkeleton('acrne', RULESET.homoglyphs)).toBe('acme');
+    expect(visualSkeleton('vvork', RULESET.homoglyphs)).toBe('work');
+    expect(visualSkeleton('acm\u0435', RULESET.homoglyphs)).toBe('acme');
+    expect(visualSkeleton('acm3', RULESET.homoglyphs)).toBe('acm3');
+    expect(visualSkeleton('hire0ne', RULESET.homoglyphs)).toBe('hireone');
+    expect(visualSkeleton('b1g', RULESET.homoglyphs)).toBe('blg');
   });
 });
 
@@ -157,7 +158,7 @@ describe('findLookalike', () => {
     ['careers-acme.test', 'embedded'],
     ['acme.example', 'tld_swap'],
   ])('flags %s as a %s look-alike of acme.test', (domain, technique) => {
-    expect(findLookalike(host(domain), verified)).toEqual({
+    expect(findLookalike(host(domain), verified, RULESET.homoglyphs)).toEqual({
       verifiedDomain: 'acme.test',
       technique,
     });
@@ -165,26 +166,26 @@ describe('findLookalike', () => {
 
   it('flags one-edit typos of longer names', () => {
     const list = ['acmecorp.test'];
-    expect(findLookalike(host('acmecrp.test'), list)?.technique).toBe('typo');
-    expect(findLookalike(host('acmeocrp.test'), list)?.technique).toBe('typo');
-    expect(findLookalike(host('acmecorpp.test'), list)?.technique).toBe('typo');
-    expect(findLookalike(host('acmecxxp.test'), list)).toBeNull();
+    expect(findLookalike(host('acmecrp.test'), list, RULESET.homoglyphs)?.technique).toBe('typo');
+    expect(findLookalike(host('acmeocrp.test'), list, RULESET.homoglyphs)?.technique).toBe('typo');
+    expect(findLookalike(host('acmecorpp.test'), list, RULESET.homoglyphs)?.technique).toBe('typo');
+    expect(findLookalike(host('acmecxxp.test'), list, RULESET.homoglyphs)).toBeNull();
   });
 
   it('does not flag the verified domain, its subdomains or unrelated domains', () => {
-    expect(findLookalike(host('acme.test'), verified)).toBeNull();
-    expect(findLookalike(host('hr.acme.test'), verified)).toBeNull();
-    expect(findLookalike(host('globex.test'), verified)).toBeNull();
-    expect(findLookalike(host('initech.test'), verified)).toBeNull();
+    expect(findLookalike(host('acme.test'), verified, RULESET.homoglyphs)).toBeNull();
+    expect(findLookalike(host('hr.acme.test'), verified, RULESET.homoglyphs)).toBeNull();
+    expect(findLookalike(host('globex.test'), verified, RULESET.homoglyphs)).toBeNull();
+    expect(findLookalike(host('initech.test'), verified, RULESET.homoglyphs)).toBeNull();
   });
 
   it('does not flag one-edit differences on short names', () => {
-    expect(findLookalike(host('abc.test'), ['abd.test'])).toBeNull();
+    expect(findLookalike(host('abc.test'), ['abd.test'], RULESET.homoglyphs)).toBeNull();
   });
 
   it('ignores IP hosts, bare suffixes and unparsable verified entries', () => {
-    expect(findLookalike(host('http://192.0.2.1'), verified)).toBeNull();
-    expect(findLookalike(host('http://localhost'), verified)).toBeNull();
-    expect(findLookalike(host('acrne.test'), ['', 'not a domain'])).toBeNull();
+    expect(findLookalike(host('http://192.0.2.1'), verified, RULESET.homoglyphs)).toBeNull();
+    expect(findLookalike(host('http://localhost'), verified, RULESET.homoglyphs)).toBeNull();
+    expect(findLookalike(host('acrne.test'), ['', 'not a domain'], RULESET.homoglyphs)).toBeNull();
   });
 });

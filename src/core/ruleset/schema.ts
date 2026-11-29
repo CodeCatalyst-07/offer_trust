@@ -134,6 +134,12 @@ export const countryCurrencySchema = z.strictObject({
 });
 export type CountryCurrency = z.infer<typeof countryCurrencySchema>;
 
+/** One character that imitates a basic Latin letter, mapped to that letter. */
+export const homoglyphsSchema = z.record(
+  z.string().refine((key) => Array.from(key).length === 1, 'a key must be one character'),
+  z.string().regex(/^[a-z]$/u, 'a homoglyph must map to one lowercase Latin letter'),
+);
+
 export const rulesetSchema = z
   .strictObject({
     version: z.string().regex(/^\d{4}\.\d{1,2}\.\d{1,2}$/u),
@@ -145,10 +151,15 @@ export const rulesetSchema = z
     thresholds: thresholdsSchema,
     verification: verificationPolicySchema,
     countryCurrencies: z.array(countryCurrencySchema).min(1),
+    homoglyphs: homoglyphsSchema,
   })
   .refine(
     (r) => new Set(r.signals.map((s) => s.id)).size === r.signals.length,
     'signal ids must be unique',
+  )
+  .refine(
+    (r) => Object.entries(r.homoglyphs).every(([from, to]) => from !== to),
+    'a homoglyph must not map a character to itself',
   )
   .refine((r) => {
     const names = r.countryCurrencies.flatMap((c) => c.names);

@@ -1,0 +1,35 @@
+/**
+ * Characters that look like a basic Latin letter, and the letter each one imitates. Cyrillic,
+ * Greek and a few Latin forms, then digits and a bar that stand in for letters. Used to fold a
+ * domain to the letters a person sees before comparing it with a verified one.
+ */
+export const HOMOGLYPHS = {
+  а: 'a',
+  с: 'c',
+  е: 'e',
+  о: 'o',
+  р: 'p',
+  х: 'x',
+  у: 'y',
+  і: 'i',
+  ј: 'j',
+  ѕ: 's',
+  һ: 'h',
+  ԁ: 'd',
+  ӏ: 'l',
+  ο: 'o',
+  α: 'a',
+  ν: 'v',
+  ρ: 'p',
+  ι: 'i',
+  υ: 'u',
+  κ: 'k',
+  τ: 't',
+  ı: 'i',
+  ɑ: 'a',
+  ɡ: 'g',
+  ǀ: 'l',
+  '0': 'o',
+  '1': 'l',
+  '|': 'l',
+} as const;

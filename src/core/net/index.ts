@@ -3,6 +3,7 @@ export {
   boundedDistance,
   findLookalike,
   visualSkeleton,
+  type HomoglyphTable,
   type Lookalike,
   type LookalikeTechnique,
 } from './lookalike.js';

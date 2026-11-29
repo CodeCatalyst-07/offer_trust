@@ -74,6 +74,7 @@ export function renderRulesDoc(ruleset: Ruleset): string {
     '',
     `- Free-mail domains: ${ruleset.freeMailDomains.length}`,
     `- Link shorteners: ${ruleset.shorteners.length}`,
+    `- Look-alike characters folded to Latin letters when comparing domains: ${Object.keys(ruleset.homoglyphs).length}`,
     `- Countries with an expected currency: ${ruleset.countryCurrencies.length} groups, ${ruleset.countryCurrencies.reduce((n, c) => n + c.names.length, 0)} names`,
     `- A deadline within ${ruleset.thresholds.urgentHours} hours counts as pressure.`,
     `- Pay components may differ from the total by up to ${ruleset.thresholds.sumTolerance * 100}% before we mention it.`,
