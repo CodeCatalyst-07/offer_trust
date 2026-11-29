@@ -141,10 +141,6 @@ const KNOWN_MISSES: Readonly<
     reason: '"pay back the training charges" matches the payment signal on an honest service bond.',
     holds: (r) => r.flags.some((f) => f.id === 'payment_demand') && r.band === 'high',
   },
-  '067-fake-fee-hinglish-registration': {
-    reason: 'A fee request in Hinglish is not in the keyword lists yet.',
-    holds: (r) => !r.flags.some((f) => f.id === 'payment_demand'),
-  },
   '070-fake-sensitive-aadhaar-and-otp': {
     reason: 'Aadhaar number, bank account and OTP together reach medium, not high.',
     holds: (r) => r.band === 'medium',

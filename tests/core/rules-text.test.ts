@@ -89,6 +89,19 @@ describe('payment demand', () => {
     ).toEqual([]);
   });
 
+  it('flags a Hinglish fee request, and lets a Hinglish denial cancel it', () => {
+    for (const text of [
+      'Seat pakki karne ke liye registration fees Rs 4,500 jama karein.',
+      'Offer ke liye paise bhejein aaj hi.',
+    ])
+      expect(ids(paymentDemand, text), text).toEqual(['payment_demand']);
+    expect(
+      ids(paymentDemand, 'Aapko koi fees nahi deni hai, registration fees company dega.'),
+    ).toEqual([]);
+    expect(
+      ids(paymentDemand, 'Company koi paisa nahi leti, registration fees bhi free hai.'),
+    ).toEqual([]);
+  });
   it('does not match inside longer words', () => {
     expect(ids(paymentDemand, 'The preregistration fees are unrelated.')).toEqual([]);
   });
@@ -181,6 +194,15 @@ describe('urgency', () => {
     const text = 'This is your last chance. Reply within 24 hours or the offer will be withdrawn.';
     expect(ids(urgency, text)).toEqual(['urgency_pressure']);
     expectGood(urgency, text);
+  });
+
+  it('flags Hinglish pressure wording', () => {
+    for (const text of [
+      'Warna offer cancel ho jayega, isliye aaj hi reply karein.',
+      'Yeh seat 24 ghante mein confirm karni hai.',
+    ])
+      expect(ids(urgency, text), text).toEqual(['urgency_pressure']);
+    expect(ids(urgency, 'Aap araam se soch kar apni date tak jawab de sakte hain.')).toEqual([]);
   });
 
   it('flags subtle pressure found by a pattern', () => {

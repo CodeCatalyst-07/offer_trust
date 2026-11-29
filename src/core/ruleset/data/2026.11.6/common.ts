@@ -1,4 +1,4 @@
-export const RULESET_VERSION = '2026.11.5';
+export const RULESET_VERSION = '2026.11.6';
 
 /**
  * Free-mail providers. `freemail.test` is a reserved-domain stand-in so synthetic fixtures can

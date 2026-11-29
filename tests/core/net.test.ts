@@ -146,6 +146,16 @@ describe('visualSkeleton', () => {
     expect(visualSkeleton('hire0ne', RULESET.homoglyphs)).toBe('hireone');
     expect(visualSkeleton('b1g', RULESET.homoglyphs)).toBe('blg');
   });
+  it('folds the extra Cyrillic, Armenian and small-capital forms from the ruleset', () => {
+    expect(visualSkeleton('\u0475ork', RULESET.homoglyphs)).toBe('vork');
+    expect(visualSkeleton('\u0585ne', RULESET.homoglyphs)).toBe('one');
+    expect(visualSkeleton('\u1d00cme', RULESET.homoglyphs)).toBe('acme');
+    expect(visualSkeleton('acm\u0585', RULESET.homoglyphs)).toBe('acmo');
+  });
+  it('uses only the table it is given', () => {
+    expect(visualSkeleton('acm\u0435', {})).toBe('acm\u0435');
+    expect(visualSkeleton('acm3', { '3': 'e' })).toBe('acme');
+  });
 });
 
 describe('findLookalike', () => {
