@@ -5,12 +5,12 @@ import {
   SHORTENERS,
   THRESHOLDS,
   VERIFICATION,
-} from './data/2026.11.6/common.js';
-import { COUNTRY_CURRENCIES } from './data/2026.11.6/countries.js';
-import { HOMOGLYPHS } from './data/2026.11.6/homoglyphs.js';
-import { EN } from './data/2026.11.6/en.js';
-import { HI } from './data/2026.11.6/hi.js';
-import { SIGNALS } from './data/2026.11.6/signals.js';
+} from './data/2026.11.7/common.js';
+import { COUNTRY_CURRENCIES } from './data/2026.11.7/countries.js';
+import { HOMOGLYPHS } from './data/2026.11.7/homoglyphs.js';
+import { EN } from './data/2026.11.7/en.js';
+import { HI } from './data/2026.11.7/hi.js';
+import { SIGNALS } from './data/2026.11.7/signals.js';
 import { LIST_NAMES, parseRuleset, type Ruleset } from './schema.js';
 
 /** The raw, unvalidated data of the current ruleset. */

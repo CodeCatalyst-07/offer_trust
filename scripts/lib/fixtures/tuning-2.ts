@@ -193,5 +193,55 @@ export function tuning2Fixtures(): Fixture[] {
         offerDate: '2026-03-02', senderEmail: 'initechhr@freemail.test', templateSeed: 74,
         extras: ['Pay a processing fee of INR 3,500 within 24 hours to hold your offer.'] }),
     }),
+    // ---- C1 carry-over: service bond / clawback genuine hard negatives & upfront-disguised fakes ----
+    make({
+      ...genuine, n: 87, slug: 'hard-negative-service-bond-resign', intended: [],
+      description: 'A real service bond that recovers training charges only if the employee resigns before 18 months.',
+      letter: buildLetter({ company: C.acme, candidate: 'Kavya Nair', role: 'Systems Analyst', ...salary(680000),
+        offerDate: '2026-03-03', senderEmail: 'hr@acme.test', templateSeed: 87,
+        extras: ['If you resign before completion of 18 months of service, you agree to pay the training charges of INR 25,000 set out in your service bond.'] }),
+    }),
+    make({
+      ...genuine, n: 88, slug: 'hard-negative-notice-period-buyout', intended: [],
+      description: 'Notice-period buyout recovery clause when leaving without serving notice.',
+      letter: buildLetter({ company: C.globex, candidate: 'Rohan Deshmukh', role: 'Product Analyst', ...salary(920000),
+        offerDate: '2026-03-03', senderEmail: 'hr@globex.test', templateSeed: 88,
+        extras: ['Should you leave without serving the full notice period, you will pay the notice period buyout charges prorated against your final settlement.'] }),
+    }),
+    make({
+      ...genuine, n: 89, slug: 'hard-negative-training-clawback', intended: [],
+      description: 'A training clawback clause triggered only on leaving within 12 months.',
+      letter: buildLetter({ company: C.initech, candidate: 'Sana Mirza', role: 'Cloud Engineer', ...salary(1150000),
+        offerDate: '2026-03-03', senderEmail: 'talent@initech.test', templateSeed: 89,
+        extras: ['In case you leave within 12 months of joining, a training clawback applies and you must pay the training fee on a pro-rata basis.'] }),
+    }),
+    make({
+      ...genuine, n: 90, slug: 'hard-negative-joining-bonus-clawback', intended: [],
+      description: 'A joining-bonus clawback clause if the employee resigns early.',
+      letter: buildLetter({ company: C.stark, candidate: 'Varun Kulkarni', role: 'Controls Engineer', ...salary(1050000),
+        offerDate: '2026-03-03', senderEmail: 'hr@stark.test', templateSeed: 90,
+        extras: ['Your joining bonus of INR 50,000 is subject to clawback; if you resign within 12 months you agree to pay the recovery charges.'] }),
+    }),
+    make({
+      ...fake, n: 91, slug: 'fake-upfront-training-bond-fee', level: 2, intended: ['payment_demand'], expect: HIGH,
+      description: 'Dresses an upfront payment before joining as a training bond fee.',
+      letter: buildLetter({ company: C.nova, candidate: 'Deepak Verma', role: 'Junior Developer', ...salary(450000),
+        offerDate: '2026-03-02', senderEmail: 'hr@nova-careers.test', templateSeed: 91,
+        extras: ['To confirm your offer, pay a training fee of INR 10,000 before joining under our service bond policy.'] }),
+    }),
+    make({
+      ...fake, n: 92, slug: 'fake-upfront-kit-charges-bond', level: 2, intended: ['payment_demand'], expect: HIGH,
+      description: 'Dresses an upfront kit charge to receive the laptop as an equipment bond.',
+      letter: buildLetter({ company: C.zenith, candidate: 'Nidhi Sharma', role: 'Remote Analyst', ...salary(500000),
+        offerDate: '2026-03-02', senderEmail: 'hr@zenith-hiring.test', templateSeed: 92,
+        extras: ['Transfer the kit charges of INR 6,500 before joining to receive the laptop and kit under our bond terms.'] }),
+    }),
+    make({
+      ...fake, n: 93, slug: 'fake-upfront-registration-training-fee', level: 2, intended: ['payment_demand'], expect: HIGH,
+      description: 'Asks for an upfront registration and training fee to secure the seat while mentioning a bond.',
+      letter: buildLetter({ company: C.orbit, candidate: 'Arjun Bose', role: 'Support Specialist', ...salary(420000),
+        offerDate: '2026-03-02', senderEmail: 'hr@orbit-staffing.test', templateSeed: 93,
+        extras: ['Pay the training fee of INR 8,000 to secure your registration and seat under our standard bond.'] }),
+    }),
   ];
 }

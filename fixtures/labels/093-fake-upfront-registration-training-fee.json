@@ -1,0 +1,35 @@
+{
+  "id": "093-fake-upfront-registration-training-fee",
+  "klass": "fake",
+  "level": 2,
+  "heldOut": false,
+  "group": "tuning-2",
+  "description": "Asks for an upfront registration and training fee to secure the seat while mentioning a bond.",
+  "intendedSignals": [
+    "payment_demand"
+  ],
+  "expect": {
+    "minBand": "high"
+  },
+  "input": {
+    "role": "candidate",
+    "receivedVia": "email",
+    "fields": {
+      "candidateName": "Arjun Bose",
+      "companyName": "Orbit Staffing Pvt Ltd",
+      "companyWebsite": "https://www.orbit-staffing.test",
+      "roleTitle": "Support Specialist",
+      "country": "India",
+      "currency": "INR",
+      "registeredAddress": "Sector 62, Noida 201301",
+      "registrationNumber": "AAB-0803",
+      "baseSalary": 420000,
+      "offerDate": "2026-03-02",
+      "joiningDate": "2026-04-01",
+      "acceptanceDeadline": "2026-03-24",
+      "signatoryName": "R. Menon",
+      "signatoryTitle": "Head of Talent",
+      "senderEmail": "hr@orbit-staffing.test"
+    }
+  }
+}

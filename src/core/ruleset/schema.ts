@@ -24,6 +24,8 @@ export type RuleId = z.infer<typeof ruleIdSchema>;
 export const LIST_NAMES = [
   'payment_request',
   'payment_benign',
+  'payment_bond',
+  'payment_upfront',
   'check_overpayment',
   'reshipping',
   'sensitive_request',

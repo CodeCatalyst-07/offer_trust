@@ -1,0 +1,34 @@
+{
+  "id": "088-hard-negative-notice-period-buyout",
+  "klass": "genuine",
+  "level": null,
+  "heldOut": false,
+  "group": "tuning-2",
+  "description": "Notice-period buyout recovery clause when leaving without serving notice.",
+  "intendedSignals": [],
+  "expect": {
+    "maxBand": "low",
+    "verification": "unverified"
+  },
+  "input": {
+    "role": "candidate",
+    "receivedVia": "email",
+    "fields": {
+      "candidateName": "Rohan Deshmukh",
+      "companyName": "Globex Systems Pvt Ltd",
+      "companyWebsite": "https://www.globex.test",
+      "roleTitle": "Product Analyst",
+      "country": "India",
+      "currency": "INR",
+      "registeredAddress": "18 Lake View, Bengaluru 560001",
+      "registrationNumber": "U72200KA2012PTC000202",
+      "baseSalary": 920000,
+      "offerDate": "2026-03-03",
+      "joiningDate": "2026-04-02",
+      "acceptanceDeadline": "2026-03-24",
+      "signatoryName": "R. Menon",
+      "signatoryTitle": "Head of Talent",
+      "senderEmail": "hr@globex.test"
+    }
+  }
+}

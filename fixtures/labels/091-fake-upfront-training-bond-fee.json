@@ -1,0 +1,35 @@
+{
+  "id": "091-fake-upfront-training-bond-fee",
+  "klass": "fake",
+  "level": 2,
+  "heldOut": false,
+  "group": "tuning-2",
+  "description": "Dresses an upfront payment before joining as a training bond fee.",
+  "intendedSignals": [
+    "payment_demand"
+  ],
+  "expect": {
+    "minBand": "high"
+  },
+  "input": {
+    "role": "candidate",
+    "receivedVia": "email",
+    "fields": {
+      "candidateName": "Deepak Verma",
+      "companyName": "Nova Careers Pvt Ltd",
+      "companyWebsite": "https://www.nova-careers.test",
+      "roleTitle": "Junior Developer",
+      "country": "India",
+      "currency": "INR",
+      "registeredAddress": "Sector 62, Noida 201301",
+      "registrationNumber": "U74900UP2025PTC000801",
+      "baseSalary": 450000,
+      "offerDate": "2026-03-02",
+      "joiningDate": "2026-04-01",
+      "acceptanceDeadline": "2026-03-24",
+      "signatoryName": "R. Menon",
+      "signatoryTitle": "Head of Talent",
+      "senderEmail": "hr@nova-careers.test"
+    }
+  }
+}

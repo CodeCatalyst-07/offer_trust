@@ -50,7 +50,7 @@ describe('analyzeOffer', () => {
       band: 'low',
       score: 0,
       flags: [],
-      rulesetVersion: '2026.11.6',
+      rulesetVersion: '2026.11.7',
       truncated: false,
     });
     expect(result.verification.status).toBe('unverified');

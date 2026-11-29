@@ -105,6 +105,26 @@ describe('payment demand', () => {
   it('does not match inside longer words', () => {
     expect(ids(paymentDemand, 'The preregistration fees are unrelated.')).toEqual([]);
   });
+
+  it('ignores conditional service bond and clawback clauses unless an upfront cue is in the same sentence', () => {
+    for (const text of [
+      'If you leave within 12 months you agree to pay back the training charges.',
+      'If you resign before completion of 18 months, you agree to pay the training charges under the bond.',
+      'In case you leave without serving the notice period, you will pay the buyout charges.',
+      'Agar aap resign karte hain bond period mein, toh training fees wapas dena hoga.',
+      'सेवा अनुबंध अवधि से पहले नौकरी छोड़ने पर प्रशिक्षण शुल्क की वसूली होगी।',
+    ]) {
+      expect(ids(paymentDemand, text), text).toEqual([]);
+    }
+    for (const text of [
+      'To confirm your offer, pay a training fee of INR 10,000 before joining under our service bond.',
+      'Transfer the kit charges before joining to receive the laptop under our bond terms.',
+      'Pay the training fee to secure your registration and seat under the service bond.',
+      'ज्वाइनिंग से पहले पंजीकरण के लिए प्रशिक्षण शुल्क जमा करें, सेवा अनुबंध के तहत।',
+    ]) {
+      expect(ids(paymentDemand, text), text).toEqual(['payment_demand']);
+    }
+  });
 });
 
 describe('fake check, overpayment and reshipping', () => {

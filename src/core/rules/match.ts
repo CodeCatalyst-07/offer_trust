@@ -110,8 +110,13 @@ export function withoutBenign(
   return hits.filter((hit) => !hasBenignCue(ctx, hit, benign));
 }
 
+/** True when any cue in `cues` appears in the same sentence as `hit`. */
+export function inSameSentence(ctx: RuleContext, hit: Hit, cues: readonly Hit[]): boolean {
+  const [s, e] = sentenceRange(ctx.text, hit.start, hit.end);
+  return cues.some((c) => c.start >= s && c.end <= e);
+}
+
 /** True when a request verb ("send", "share") appears in the same sentence as the hit. */
 export function hasRequestVerb(ctx: RuleContext, hit: Hit, verbs: readonly Hit[]): boolean {
-  const [s, e] = sentenceRange(ctx.text, hit.start, hit.end);
-  return verbs.some((v) => v.start >= s && v.end <= e);
+  return inSameSentence(ctx, hit, verbs);
 }

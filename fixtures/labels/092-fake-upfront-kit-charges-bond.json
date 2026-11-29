@@ -1,0 +1,35 @@
+{
+  "id": "092-fake-upfront-kit-charges-bond",
+  "klass": "fake",
+  "level": 2,
+  "heldOut": false,
+  "group": "tuning-2",
+  "description": "Dresses an upfront kit charge to receive the laptop as an equipment bond.",
+  "intendedSignals": [
+    "payment_demand"
+  ],
+  "expect": {
+    "minBand": "high"
+  },
+  "input": {
+    "role": "candidate",
+    "receivedVia": "email",
+    "fields": {
+      "candidateName": "Nidhi Sharma",
+      "companyName": "Zenith Hiring Pvt Ltd",
+      "companyWebsite": "https://www.zenith-hiring.test",
+      "roleTitle": "Remote Analyst",
+      "country": "India",
+      "currency": "INR",
+      "registeredAddress": "Sector 62, Noida 201301",
+      "registrationNumber": "U74900UP2025PTC000802",
+      "baseSalary": 500000,
+      "offerDate": "2026-03-02",
+      "joiningDate": "2026-04-01",
+      "acceptanceDeadline": "2026-03-24",
+      "signatoryName": "R. Menon",
+      "signatoryTitle": "Head of Talent",
+      "senderEmail": "hr@zenith-hiring.test"
+    }
+  }
+}

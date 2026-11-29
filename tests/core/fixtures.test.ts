@@ -140,10 +140,6 @@ const KNOWN_MISSES: Readonly<
     reason: 'The word "urgent" raises the urgency signal. Its weight keeps the band low.',
     holds: (r) => r.flags.some((f) => f.id === 'urgency_pressure') && r.band === 'low',
   },
-  '062-hard-negative-training-bond-notice': {
-    reason: '"pay back the training charges" matches the payment signal on an honest service bond.',
-    holds: (r) => r.flags.some((f) => f.id === 'payment_demand') && r.band === 'high',
-  },
   '070-fake-sensitive-aadhaar-and-otp': {
     reason: 'Aadhaar number, bank account and OTP together reach medium, not high.',
     holds: (r) => r.band === 'medium',

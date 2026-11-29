@@ -1,0 +1,34 @@
+{
+  "id": "090-hard-negative-joining-bonus-clawback",
+  "klass": "genuine",
+  "level": null,
+  "heldOut": false,
+  "group": "tuning-2",
+  "description": "A joining-bonus clawback clause if the employee resigns early.",
+  "intendedSignals": [],
+  "expect": {
+    "maxBand": "low",
+    "verification": "unverified"
+  },
+  "input": {
+    "role": "candidate",
+    "receivedVia": "email",
+    "fields": {
+      "candidateName": "Varun Kulkarni",
+      "companyName": "Stark Robotics Pvt Ltd",
+      "companyWebsite": "https://www.stark.test",
+      "roleTitle": "Controls Engineer",
+      "country": "India",
+      "currency": "INR",
+      "registeredAddress": "51 Tower Block, Gurugram 122001",
+      "registrationNumber": "U29200HR2018PTC000707",
+      "baseSalary": 1050000,
+      "offerDate": "2026-03-03",
+      "joiningDate": "2026-04-02",
+      "acceptanceDeadline": "2026-03-24",
+      "signatoryName": "R. Menon",
+      "signatoryTitle": "Head of Talent",
+      "senderEmail": "hr@stark.test"
+    }
+  }
+}
