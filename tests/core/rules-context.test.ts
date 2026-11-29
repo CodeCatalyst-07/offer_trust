@@ -12,7 +12,7 @@ import { weekdayDates } from '../../src/core/rules/text-dates.js';
 import type { KnownBadIdentifier, Rule } from '../../src/core/rules/types.js';
 import { RULESET, RULE_IDS } from '../../src/core/ruleset/index.js';
 import { flagSchema, type OfferFields, type VerificationResult } from '../../src/shared/index.js';
-import { expectFastOnAdversarial } from './helpers/adversarial.js';
+import { runOnAdversarial } from './helpers/adversarial.js';
 import { PEPPER, ctxFor } from './helpers/context.js';
 
 type Overrides = Parameters<typeof ctxFor>[2];
@@ -418,11 +418,11 @@ describe('context rules on adversarial input', () => {
     ['registry hit', registryHit],
     ['inconsistency', inconsistency],
     ['suspicious links', suspiciousLinks],
-  ] as const)('%s is fast', (_name, rule) => {
-    expectFastOnAdversarial((s) => rule(ctxFor(s, fields)));
+  ] as const)('%s finishes on adversarial input', (_name, rule) => {
+    runOnAdversarial((s) => rule(ctxFor(s, fields)));
   });
 
-  it('runs all ten rules on adversarial input within the limit', () => {
-    expectFastOnAdversarial((s) => runRules(ctxFor(s, fields)), 100);
+  it('runs all ten rules on adversarial input', () => {
+    runOnAdversarial((s) => runRules(ctxFor(s, fields)));
   });
 });

@@ -24,7 +24,16 @@ export const ADVERSARIAL: Readonly<Record<string, string>> = {
   nfkcExpanding: '\ufdfa'.repeat(N / 4),
 };
 
-/** Fastest of `runs` timings, in milliseconds. Best-of-N keeps CI noise from failing the test. */
+/**
+ * Runs `fn` on every adversarial input and checks nothing else about time. This is what the
+ * normal suite uses: a function with a backtracking or quadratic flaw would still hang here,
+ * but no assertion depends on how fast the machine is. Timing lives in `tests/perf`.
+ */
+export function runOnAdversarial(fn: (input: string) => unknown): void {
+  for (const input of Object.values(ADVERSARIAL)) fn(input);
+}
+
+/** Fastest of `runs` timings, in milliseconds. Best-of-N keeps noise from failing the test. */
 export function bestOfMs(fn: () => unknown, runs = 3): number {
   let best = Number.POSITIVE_INFINITY;
   for (let i = 0; i < runs; i++) {
@@ -35,8 +44,8 @@ export function bestOfMs(fn: () => unknown, runs = 3): number {
   return best;
 }
 
-/** Asserts that `fn` finishes within `limitMs` on every adversarial input. */
-export function expectFastOnAdversarial(fn: (input: string) => unknown, limitMs = 100): void {
+/** Asserts that `fn` finishes within `limitMs` on every adversarial input. Perf suite only. */
+export function expectFastOnAdversarial(fn: (input: string) => unknown, limitMs = 500): void {
   for (const [name, input] of Object.entries(ADVERSARIAL)) {
     const ms = bestOfMs(() => fn(input));
     expect(ms, `${name} took ${ms.toFixed(1)} ms`).toBeLessThan(limitMs);

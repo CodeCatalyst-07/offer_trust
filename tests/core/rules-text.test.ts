@@ -9,7 +9,7 @@ import { quoteAround } from '../../src/core/rules/helpers.js';
 import type { Rule } from '../../src/core/rules/types.js';
 import { evidenceHolds } from '../../src/core/flags.js';
 import { flagSchema } from '../../src/shared/index.js';
-import { expectFastOnAdversarial } from './helpers/adversarial.js';
+import { runOnAdversarial } from './helpers/adversarial.js';
 import { NOW, ctxFor } from './helpers/context.js';
 
 const ids = (rule: Rule, text: string, fields = {}): string[] =>
@@ -285,7 +285,7 @@ describe('text rules on adversarial input', () => {
     ['sensitive data', sensitiveData],
     ['urgency', urgency],
     ['AI injection', aiInjection],
-  ] as const)('%s is fast', (_name, rule) => {
-    expectFastOnAdversarial((s) => rule(ctxFor(s)));
+  ] as const)('%s finishes on adversarial input', (_name, rule) => {
+    runOnAdversarial((s) => rule(ctxFor(s)));
   });
 });

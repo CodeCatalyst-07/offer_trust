@@ -19,6 +19,7 @@
     "typecheck": "tsc -p tsconfig.json && tsc -p tsconfig.web.json",
     "test": "vitest run",
     "test:coverage": "vitest run --coverage",
+    "test:perf": "vitest run --config vitest.perf.config.ts",
     "check": "npm run lint && npm run typecheck && npm run test && npm run build",
     "grant-role": "tsx --env-file-if-exists=.env.local scripts/grant-role.ts",
     "secrets:scan": "bash scripts/secrets-scan.sh",

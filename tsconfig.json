@@ -24,7 +24,8 @@
     "src/**/*.ts",
     "tests/**/*.ts",
     "vite.config.ts",
-    "vitest.config.ts"
+    "vitest.config.ts",
+    "vitest.perf.config.ts"
   ],
   "exclude": ["node_modules", "dist", "src/web", "tests/web"]
 }

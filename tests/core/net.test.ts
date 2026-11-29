@@ -10,7 +10,7 @@ import {
   visualSkeleton,
   type ParsedHost,
 } from '../../src/core/net/index.js';
-import { expectFastOnAdversarial } from './helpers/adversarial.js';
+import { runOnAdversarial } from './helpers/adversarial.js';
 
 function host(input: string): ParsedHost {
   const parsed = parseHost(input);
@@ -94,8 +94,8 @@ describe('parseHost', () => {
     expect(isShortener(host('http://10.0.0.1'), shorteners)).toBe(false);
   });
 
-  it('is fast on adversarial input', () => {
-    expectFastOnAdversarial((s) => {
+  it('finishes on adversarial input', () => {
+    runOnAdversarial((s) => {
       parseHost(s);
       parseEmailHost(s);
     });

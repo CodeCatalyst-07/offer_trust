@@ -12,7 +12,7 @@ import {
   renderRulesDoc,
   ruleSource,
 } from '../../src/core/ruleset/index.js';
-import { ADVERSARIAL, bestOfMs } from './helpers/adversarial.js';
+import { ADVERSARIAL } from './helpers/adversarial.js';
 import { gradeLevel, verdictWordsIn } from './helpers/readability.js';
 
 const source = (): Record<string, unknown> =>
@@ -238,14 +238,13 @@ describe('every ruleset regex is linear-time safe', () => {
   it.each(patterns)('$label', ({ p }) => {
     const re = new RegExp(p, 'gu');
     for (const [name, input] of [...Object.entries(ADVERSARIAL), ...Object.entries(extras)]) {
-      const ms = bestOfMs(() => {
-        re.lastIndex = 0;
-        let n = 0;
-        while (re.exec(input) !== null && n++ < 10) {
-          /* keep scanning for the first matches */
-        }
-      });
-      expect(ms, `${name} took ${ms.toFixed(1)} ms`).toBeLessThan(100);
+      re.lastIndex = 0;
+      let n = 0;
+      while (re.exec(input) !== null && n++ < 10) {
+        /* keep scanning for the first matches */
+      }
+      expect(n, name).toBeLessThanOrEqual(11);
+      expect(regexProblems(p), name).toEqual([]);
     }
   });
 });
