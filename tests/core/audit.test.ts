@@ -4,6 +4,8 @@ import {
   appendEntry,
   canonicalJson,
   checkpoint,
+  computeEntryHash,
+  hashAuditDetails,
   verifyChain,
   type AuditEntryInput,
 } from '../../src/core/index.js';
@@ -51,10 +53,13 @@ describe('canonicalJson', () => {
     expect(a.ok && a.value).toBe('{"a":"Café","b":1,"nested":{"y":null,"z":true}}');
 
     expect(canonicalJson({ a: undefined }).ok).toBe(false);
+    expect(canonicalJson([1, undefined]).ok).toBe(false);
     expect(canonicalJson(Number.NaN).ok).toBe(false);
     expect(canonicalJson(Number.POSITIVE_INFINITY).ok).toBe(false);
     expect(canonicalJson(() => 1).ok).toBe(false);
     expect(canonicalJson(-0)).toEqual({ ok: true, value: '0' });
+    expect(canonicalJson([1, 'x', true, null])).toEqual({ ok: true, value: '[1,"x",true,null]' });
+    expect(canonicalJson({ ['e\u0301']: 1, ['\u00e9']: 2 }).ok).toBe(true);
   });
 
   it('property: key order permutation produces identical canonicalJson', () => {
@@ -107,6 +112,50 @@ describe('audit hash chain', () => {
     );
     expect(diffStream.ok).toBe(false);
     if (!diffStream.ok) expect(diffStream.error.kind).toBe('stream_mismatch');
+
+    expect(appendEntry(null, baseInput('case.created', 0), -1).ok).toBe(false);
+    expect(appendEntry(null, { ...baseInput('case.created', 0), streamId: ' ' }, NOW).ok).toBe(
+      false,
+    );
+    expect(
+      appendEntry(
+        null,
+        { ...baseInput('case.created', 0), actor: { uidHash: 'bad', role: 'moderator' } },
+        NOW,
+      ).ok,
+    ).toBe(false);
+    expect(
+      appendEntry(null, { ...baseInput('case.created', 0), detailsHash: 'bad' }, NOW).ok,
+    ).toBe(false);
+    expect(
+      appendEntry(null, { ...baseInput('case.created', 0), details: { bad: undefined } }, NOW).ok,
+    ).toBe(false);
+    expect(hashAuditDetails({ bad: undefined }).ok).toBe(false);
+    expect(
+      computeEntryHash({ ...head, detailsHash: undefined as unknown as string }).ok,
+    ).toBe(false);
+  });
+
+  it('validates checkpoints, extra tail entries, stream mismatch and head hash mismatch', () => {
+    const chain = buildChain(3);
+    const cp = checkpoint(chain);
+    expect(cp.ok).toBe(true);
+    if (!cp.ok) return;
+
+    expect(checkpoint([]).ok).toBe(false);
+    expect(checkpoint([{ ...chain[0]!, seq: 2 }]).ok).toBe(false);
+
+    expect(
+      verifyChain(chain, { expectedHead: { ...cp.value, streamId: 'other' } }),
+    ).toEqual({ ok: false, firstBadIndex: 2, reason: 'prev_mismatch' });
+
+    expect(
+      verifyChain(chain, { expectedHead: { ...cp.value, headSeq: 2 } }),
+    ).toEqual({ ok: false, firstBadIndex: 2, reason: 'seq_gap' });
+
+    expect(
+      verifyChain(chain, { expectedHead: { ...cp.value, headHash: 'f'.repeat(64) } }),
+    ).toEqual({ ok: false, firstBadIndex: 2, reason: 'hash_mismatch' });
   });
 
   it('detects tampering with any field, reordering, middle deletion, truncation, and time regression', () => {

@@ -153,53 +153,55 @@ export function verifyChain(
   entries: readonly AuditEntry[],
   opts: { readonly expectedHead?: AuditCheckpoint } = {},
 ): AuditVerifyResult {
-  if (entries.length === 0) {
+  const [first, ...rest] = entries;
+  if (!first) {
     if (opts.expectedHead !== undefined) {
       return { ok: false, firstBadIndex: 0, reason: 'truncated' };
     }
     return { ok: true };
   }
 
-  for (let i = 0; i < entries.length; i++) {
-    const entry = entries[i];
-    if (!entry) continue;
-    if (i === 0) {
-      if (entry.seq !== 1) return { ok: false, firstBadIndex: 0, reason: 'seq_gap' };
-      if (entry.prevHash !== genesisPrevHash(entry.streamId)) {
-        return { ok: false, firstBadIndex: 0, reason: 'genesis_mismatch' };
-      }
-    } else {
-      const prev = entries[i - 1];
-      if (entry.streamId !== prev?.streamId || entry.prevHash !== prev.hash) {
-        return { ok: false, firstBadIndex: i, reason: 'prev_mismatch' };
-      }
-      if (entry.seq !== prev.seq + 1) {
-        return { ok: false, firstBadIndex: i, reason: 'seq_gap' };
-      }
-      if (entry.at < prev.at) {
-        return { ok: false, firstBadIndex: i, reason: 'time_regression' };
-      }
+  if (first.seq !== 1) return { ok: false, firstBadIndex: 0, reason: 'seq_gap' };
+  if (first.prevHash !== genesisPrevHash(first.streamId)) {
+    return { ok: false, firstBadIndex: 0, reason: 'genesis_mismatch' };
+  }
+  const firstHash = computeEntryHash(entryBody(first));
+  if (!firstHash.ok || firstHash.value !== first.hash) {
+    return { ok: false, firstBadIndex: 0, reason: 'hash_mismatch' };
+  }
+
+  let prev = first;
+  for (const [i, entry] of rest.entries()) {
+    const idx = i + 1;
+    if (entry.streamId !== prev.streamId || entry.prevHash !== prev.hash) {
+      return { ok: false, firstBadIndex: idx, reason: 'prev_mismatch' };
+    }
+    if (entry.seq !== prev.seq + 1) {
+      return { ok: false, firstBadIndex: idx, reason: 'seq_gap' };
+    }
+    if (entry.at < prev.at) {
+      return { ok: false, firstBadIndex: idx, reason: 'time_regression' };
     }
     const recomputed = computeEntryHash(entryBody(entry));
     if (!recomputed.ok || recomputed.value !== entry.hash) {
-      return { ok: false, firstBadIndex: i, reason: 'hash_mismatch' };
+      return { ok: false, firstBadIndex: idx, reason: 'hash_mismatch' };
     }
+    prev = entry;
   }
 
   if (opts.expectedHead !== undefined) {
-    const last = entries[entries.length - 1];
-    if (!last) return { ok: false, firstBadIndex: 0, reason: 'truncated' };
-    if (last.streamId !== opts.expectedHead.streamId) {
-      return { ok: false, firstBadIndex: entries.length - 1, reason: 'prev_mismatch' };
+    const lastIdx = entries.length - 1;
+    if (prev.streamId !== opts.expectedHead.streamId) {
+      return { ok: false, firstBadIndex: lastIdx, reason: 'prev_mismatch' };
     }
-    if (last.seq < opts.expectedHead.headSeq) {
-      return { ok: false, firstBadIndex: entries.length - 1, reason: 'truncated' };
+    if (prev.seq < opts.expectedHead.headSeq) {
+      return { ok: false, firstBadIndex: lastIdx, reason: 'truncated' };
     }
-    if (last.seq > opts.expectedHead.headSeq) {
-      return { ok: false, firstBadIndex: entries.length - 1, reason: 'seq_gap' };
+    if (prev.seq > opts.expectedHead.headSeq) {
+      return { ok: false, firstBadIndex: lastIdx, reason: 'seq_gap' };
     }
-    if (last.hash !== opts.expectedHead.headHash) {
-      return { ok: false, firstBadIndex: entries.length - 1, reason: 'hash_mismatch' };
+    if (prev.hash !== opts.expectedHead.headHash) {
+      return { ok: false, firstBadIndex: lastIdx, reason: 'hash_mismatch' };
     }
   }
 
@@ -208,7 +210,8 @@ export function verifyChain(
 
 /** Creates a checkpoint from a verified non-empty audit chain. */
 export function checkpoint(entries: readonly AuditEntry[]): Result<AuditCheckpoint, AuditError> {
-  if (entries.length === 0) {
+  const last = entries[entries.length - 1];
+  if (!last) {
     return err({ kind: 'empty_chain', message: 'Cannot create a checkpoint from an empty chain.' });
   }
   const verified = verifyChain(entries);
@@ -217,10 +220,6 @@ export function checkpoint(entries: readonly AuditEntry[]): Result<AuditCheckpoi
       kind: 'invalid_chain',
       message: `Chain verification failed at index ${verified.firstBadIndex}: ${verified.reason}.`,
     });
-  }
-  const last = entries[entries.length - 1];
-  if (!last) {
-    return err({ kind: 'empty_chain', message: 'Cannot create a checkpoint from an empty chain.' });
   }
   return ok({
     streamId: last.streamId,

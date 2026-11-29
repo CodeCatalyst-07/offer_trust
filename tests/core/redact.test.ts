@@ -44,7 +44,9 @@ describe('redactSensitive', () => {
     });
   });
 
-  it('ignores 12-digit numbers that fail Verhoeff and 16-digit numbers that fail Luhn', () => {
+  it('ignores 12-digit numbers that fail Verhoeff, 16-digit numbers that fail Luhn, and wrong lengths', () => {
+    expect(isValidVerhoeff('123')).toBe(false);
+    expect(isValidLuhn('123')).toBe(false);
     const validAadhaar = withVerhoeffDigit('23456789012');
     const badLast = (Number(validAadhaar.slice(-1)) + 1) % 10;
     const badAadhaar = `${validAadhaar.slice(0, 11)}${badLast}`;
@@ -58,12 +60,14 @@ describe('redactSensitive', () => {
   });
 
   it('optionally redacts emails and phones when requested', () => {
-    const text = 'Contact hr@acme.test or +91 98765 43210 on 2026-04-01.';
+    const text = 'Contact hr@acme.test or +91 98765 43210 on 2026-04-01. Ref 1234-5678-90.';
     expect(redactSensitive(text).text).toBe(text);
     const full = redactSensitive(text, { emails: true, phones: true });
-    expect(full.text).toBe('Contact [REDACTED:email] or [REDACTED:phone] on 2026-04-01.');
+    expect(full.text).toBe(
+      'Contact [REDACTED:email] or [REDACTED:phone] on 2026-04-01. Ref [REDACTED:phone].',
+    );
     expect(full.counts.email).toBe(1);
-    expect(full.counts.phone).toBe(1);
+    expect(full.counts.phone).toBe(2);
   });
 
   it('is idempotent', () => {

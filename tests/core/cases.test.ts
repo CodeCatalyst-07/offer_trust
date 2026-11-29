@@ -6,6 +6,7 @@ import {
   NEEDS_INFO_EXPIRY_DAYS,
   applyCaseEvent,
   buildCaseIdentifier,
+  isStrongEvidence,
   matchRegistry,
   replay,
   toPublicRegistryEntry,
@@ -170,6 +171,67 @@ describe('case creation, redaction, and basic guards', () => {
     expect(created.narrative).toContain('[REDACTED:pan]');
     expect(created.narrative).toContain('[REDACTED:otp]');
     expect(caseRecordSchema.safeParse(created).success).toBe(true);
+
+    // buildCaseIdentifier for phone, company_name, cin, and error paths
+    expect(buildCaseIdentifier('phone', '9876543210', PEPPERS)).toMatchObject({
+      ok: true,
+      value: { kind: 'phone', display: '+9*********10' },
+    });
+    expect(buildCaseIdentifier('company_name', 'Acme Pvt Ltd', PEPPERS)).toMatchObject({
+      ok: true,
+      value: { kind: 'company_name', display: 'acme' },
+    });
+    expect(buildCaseIdentifier('cin', 'U72900PN2015PTC000101', PEPPERS).ok).toBe(true);
+    expect(buildCaseIdentifier('phone', 'bad', PEPPERS).ok).toBe(false);
+    expect(
+      buildCaseIdentifier('domain', 'acme.test', { activeKid: 'bad', keys: {} }).ok,
+    ).toBe(false);
+
+    // isStrongEvidence variants
+    expect(isStrongEvidence(strongReceipt)).toBe(true);
+    expect(isStrongEvidence({ ...weakChat, type: 'check_report_ref', quoteHash: HASH_A })).toBe(
+      true,
+    );
+    expect(isStrongEvidence({ ...weakChat, type: 'check_report_ref' })).toBe(false);
+    expect(isStrongEvidence({ ...weakChat, type: 'letter_excerpt_hash', matchesScamKit: true })).toBe(
+      true,
+    );
+    expect(isStrongEvidence({ ...weakChat, type: 'letter_excerpt_hash' })).toBe(false);
+
+    // Validation errors for create, provide_info, reject, replay
+    expect(
+      applyCaseEvent(null, { type: 'submit' }, { actor: reporter, now: NOW, id: 'case-1' }).ok,
+    ).toBe(false);
+    expect(
+      applyCaseEvent(created, makeCreateEvent(), { actor: reporter, now: NOW, id: 'case-1' }).ok,
+    ).toBe(false);
+    expect(
+      applyCaseEvent(
+        null,
+        { ...makeCreateEvent(), identifiers: [] },
+        { actor: reporter, now: NOW, id: 'case-1' },
+      ).ok,
+    ).toBe(false);
+    expect(
+      applyCaseEvent(
+        null,
+        { ...makeCreateEvent(), narrative: 'x'.repeat(2001) },
+        { actor: reporter, now: NOW, id: 'case-1' },
+      ).ok,
+    ).toBe(false);
+    expect(
+      applyCaseEvent(
+        null,
+        {
+          ...makeCreateEvent([{ ...weakChat, redactedExcerpt: 'x'.repeat(501) }]),
+        },
+        { actor: reporter, now: NOW, id: 'case-1' },
+      ).ok,
+    ).toBe(false);
+    expect(replay([]).ok).toBe(false);
+    expect(
+      replay([{ event: { type: 'submit' }, ctx: { actor: reporter, now: NOW, id: 'case-1' } }]).ok,
+    ).toBe(false);
   });
 
   it('enforces four-eyes, moderator != reporter, and evidence threshold for uphold', () => {
@@ -252,6 +314,81 @@ describe('case creation, redaction, and basic guards', () => {
     );
     expect(rejectedAppeal.status).toBe('published');
     expect(rejectedAppeal.appealReviewed).toBe(true);
+
+    // Additional guard branches: unverified submit/provide_info, short rationale, early draft expiry
+    const draft = stateIn('draft');
+    expect(
+      applyCaseEvent(draft, { type: 'submit' }, { actor: unverifiedReporter, now: NOW + 1, id: 'c' }).ok,
+    ).toBe(false);
+    expect(
+      applyCaseEvent(draft, { type: 'expire' }, { actor: modA, now: NOW + 5 * DAY_MS, id: 'c' }).ok,
+    ).toBe(false);
+    expect(
+      applyCaseEvent(
+        needs,
+        { type: 'provide_info', narrative: 'More details' },
+        { actor: unverifiedReporter, now: NOW + 400, id: 'c' },
+      ).ok,
+    ).toBe(false);
+    expect(
+      applyCaseEvent(
+        needs,
+        { type: 'provide_info', narrative: 'x'.repeat(2001) },
+        { actor: reporter, now: NOW + 400, id: 'c' },
+      ).ok,
+    ).toBe(false);
+    expect(
+      applyCaseEvent(
+        needs,
+        { type: 'provide_info', evidence: [{ ...weakChat, redactedExcerpt: 'x'.repeat(501) }] },
+        { actor: reporter, now: NOW + 400, id: 'c' },
+      ).ok,
+    ).toBe(false);
+    const rev = stateIn('under_review');
+    expect(
+      applyCaseEvent(
+        rev,
+        { type: 'reject', rationaleCode: '', reason: 'Valid length reason over twenty chars.' },
+        { actor: modA, now: NOW + 400, id: 'c' },
+      ).ok,
+    ).toBe(false);
+    expect(
+      applyCaseEvent(
+        rev,
+        { type: 'reject', rationaleCode: 'CODE', reason: 'too short' },
+        { actor: modA, now: NOW + 400, id: 'c' },
+      ).ok,
+    ).toBe(false);
+    const pub2 = stateIn('published');
+    const app2 = step(pub2, { type: 'appeal' }, companyOwner, NOW + 2 * DAY_MS);
+    expect(
+      applyCaseEvent(
+        app2,
+        { type: 'grant_appeal', rationaleCode: 'OK', reason: 'short' },
+        { actor: modC, now: NOW + 3 * DAY_MS, id: 'c' },
+      ).ok,
+    ).toBe(false);
+    expect(
+      applyCaseEvent(
+        null,
+        { type: 'create', category: 'advance_fee', identifiers: [domainId], narrative: 'Scam report without extra reporters.', evidence: [] },
+        { actor: reporter, now: NOW, id: 'c2' },
+      ).ok,
+    ).toBe(true);
+    expect(
+      applyCaseEvent(
+        { ...needs, needsInfoAt: undefined },
+        { type: 'expire' },
+        { actor: modA, now: NOW + 30 * DAY_MS, id: 'c' },
+      ).ok,
+    ).toBe(true);
+    expect(
+      applyCaseEvent(
+        rev,
+        { type: 'uphold', rationaleCode: '', reason: 'short' },
+        { actor: modA, now: NOW + 400, id: 'c' },
+      ).ok,
+    ).toBe(false);
   });
 });
 
@@ -391,6 +528,52 @@ describe('public registry projection and registryHit integration', () => {
         expect(proj.ok).toBe(false);
       }
     }
+
+    // Also verify phone and domain masking/display in public projection
+    const phoneIdRes = buildCaseIdentifier('phone', '9876543210', PEPPERS);
+    if (!phoneIdRes.ok) throw new Error('phone');
+    const pubPhone = { ...stateIn('published'), identifiers: [phoneIdRes.value] };
+    expect(toPublicRegistryEntry(pubPhone)).toMatchObject({
+      ok: true,
+      value: { identifierKind: 'phone', identifierDisplay: '+9*********10' },
+    });
+    const pubDomain = { ...stateIn('published'), identifiers: [domainId] };
+    expect(toPublicRegistryEntry(pubDomain)).toMatchObject({
+      ok: true,
+      value: { identifierKind: 'domain', identifierDisplay: 'evil-recruiter.test' },
+    });
+    expect(toPublicRegistryEntry({ ...stateIn('published'), identifiers: [] }).ok).toBe(false);
+
+    // Defensive masking when unmasked display is passed and fallback listedAt
+    const unmaskedEmail = {
+      ...stateIn('published'),
+      listedAt: undefined,
+      publishedAt: undefined,
+      identifiers: [{ ...emailId, display: 'raw@evil.test' }],
+    };
+    expect(toPublicRegistryEntry(unmaskedEmail)).toMatchObject({
+      ok: true,
+      value: { identifierDisplay: 'r***@evil.test', listedAt: unmaskedEmail.updatedAt },
+    });
+    const unmaskedPhone = {
+      ...stateIn('published'),
+      identifiers: [{ ...phoneIdRes.value, display: '9876543210' }],
+    };
+    expect(toPublicRegistryEntry(unmaskedPhone)).toMatchObject({
+      ok: true,
+      value: { identifierDisplay: '+9*********10' },
+    });
+
+    // Deduplication in matchRegistry
+    expect(
+      matchRegistry(
+        [{ kind: 'domain', hash: domainId.digest.digest }],
+        [
+          { kind: 'domain', hash: domainId.digest.digest, status: 'listed' },
+          { kind: 'domain', hash: domainId.digest.digest, status: 'listed' },
+        ],
+      ),
+    ).toHaveLength(1);
   });
 
   it('plugs into registryHit via KnownBadIdentifier from 2.1a', () => {

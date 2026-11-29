@@ -64,6 +64,7 @@ describe('consent policy', () => {
     expect(purposeAllowsField('background_check', 'total_ctc')).toBe(false);
     expect(purposeAllowsField('offer_negotiation', 'total_ctc')).toBe(true);
 
+    expect(parseConsentPolicy({ version: 'bad' }).ok).toBe(false);
     const bad = structuredClone(CONSENT_POLICY);
     bad.purposeFields.background_check.push('fixed_pay');
     expect(parseConsentPolicy(bad).ok).toBe(false);
@@ -123,6 +124,42 @@ describe('consent policy', () => {
     );
     expect(forbidden.ok).toBe(false);
     if (!forbidden.ok) expect(forbidden.error.kind).toBe('policy_forbids_field');
+
+    // Empty fields and mismatched org grantee
+    expect(
+      createConsentRequest(
+        {
+          id: 'g',
+          grantorUid: candidate.uid,
+          granteeId: 'org-1',
+          granteeType: 'org',
+          granteeRole: 'company',
+          offerRef: 'o',
+          offerRecordVersion: 1,
+          purpose: 'employment_verification',
+          requestedFields: [],
+        },
+        { uid: 'comp-1', role: 'company', orgId: 'org-1' },
+        NOW,
+      ).ok,
+    ).toBe(false);
+    expect(
+      createConsentRequest(
+        {
+          id: 'g',
+          grantorUid: candidate.uid,
+          granteeId: 'org-1',
+          granteeType: 'org',
+          granteeRole: 'company',
+          offerRef: 'o',
+          offerRecordVersion: 1,
+          purpose: 'employment_verification',
+          requestedFields: ['employer_name'],
+        },
+        { uid: 'comp-1', role: 'company', orgId: 'org-other' },
+        NOW,
+      ).ok,
+    ).toBe(false);
   });
 });
 
@@ -223,6 +260,54 @@ describe('consent state machine (exhaustive state x event x actor)', () => {
     expect(defaultGrant.ok).toBe(true);
     if (defaultGrant.ok) {
       expect(defaultGrant.value.state.expiresAt).toBe(NOW + 1000 + 30 * DAY_MS);
+    }
+
+    // Grant validation branches: empty fields, policy forbids field, field not requested, org withdraw
+    expect(
+      transitionConsent(req, { type: 'grant', fields: {} }, candidate, NOW + 1000).ok,
+    ).toBe(false);
+    expect(
+      transitionConsent(
+        makeRequest('background_check'),
+        { type: 'grant', fields: { fixed_pay: 'band' } },
+        candidate,
+        NOW + 1000,
+      ).ok,
+    ).toBe(false);
+    expect(
+      transitionConsent(
+        req,
+        { type: 'grant', fields: { designation: 'exact' } },
+        candidate,
+        NOW + 1000,
+      ).ok,
+    ).toBe(false);
+
+    const orgReq = createConsentRequest(
+      {
+        id: 'org-g',
+        grantorUid: candidate.uid,
+        granteeId: 'org-1',
+        granteeType: 'org',
+        granteeRole: 'company',
+        offerRef: 'o',
+        offerRecordVersion: 1,
+        purpose: 'employment_verification',
+        requestedFields: ['employer_name'],
+      },
+      { uid: 'c1', role: 'company', orgId: 'org-1' },
+      NOW,
+    );
+    expect(orgReq.ok).toBe(true);
+    if (orgReq.ok) {
+      expect(
+        transitionConsent(
+          orgReq.value.state,
+          { type: 'withdraw' },
+          { uid: 'c2', role: 'company', orgId: 'org-1' },
+          NOW + 1000,
+        ).ok,
+      ).toBe(true);
     }
   });
 
@@ -368,6 +453,21 @@ describe('evaluateAccess', () => {
         offerStatus: { outcome: 'Unverified', recordVersion: 3 },
       }),
     );
+    // empty fields and org-based grant access
+    record(
+      evaluateAccess({
+        grant: { ...granted, granteeType: 'org', granteeId: 'org-1' },
+        request: {
+          actorUid: 'u1',
+          actorOrgId: 'org-1',
+          actorRole: 'company',
+          purpose: 'offer_negotiation',
+          fields: [],
+        },
+        now: NOW + 2000,
+        offerStatus: okOffer,
+      }),
+    );
 
     for (const reason of CONSENT_DENY_REASONS) {
       expect(seenReasons.has(reason), `missing reason ${reason}`).toBe(true);
@@ -412,7 +512,13 @@ describe('applyGranularity (unit and property tests)', () => {
       value: { kind: 'meets_threshold', meets: false },
     });
     expect(applyGranularity(100, 'meets_threshold').ok).toBe(false);
+    expect(applyGranularity(100, 'meets_threshold', { threshold: -1 }).ok).toBe(false);
+    expect(applyGranularity(-1, 'meets_threshold', { threshold: 0 }).ok).toBe(false);
+    expect(applyGranularity('Acme', 'meets_threshold', { threshold: 1 }).ok).toBe(false);
     expect(applyGranularity('Acme', 'band').ok).toBe(false);
+    expect(applyGranularity(-5, 'band').ok).toBe(false);
+    expect(applyGranularity(100, 'band', { widenFactor: 0.5 }).ok).toBe(false);
+    expect(applyGranularity(Number.POSITIVE_INFINITY, 'exact').ok).toBe(false);
   });
 
   it('property: band contains value, is never a single point, and widening never narrows', () => {

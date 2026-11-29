@@ -489,17 +489,17 @@ export function applyCaseEvent(
 export function replay(
   events: readonly { readonly event: CaseEvent; readonly ctx: CaseContext }[],
 ): Result<CaseRecord, CaseError> {
-  if (events.length === 0) {
+  const [first, ...rest] = events;
+  if (!first) {
     return caseErr('invalid_payload', 'Cannot replay an empty event stream.');
   }
-  let state: CaseRecord | null = null;
-  for (const item of events) {
+  const init = applyCaseEvent(null, first.event, first.ctx);
+  if (!init.ok) return init;
+  let state = init.value.case;
+  for (const item of rest) {
     const res = applyCaseEvent(state, item.event, item.ctx);
     if (!res.ok) return res;
     state = res.value.case;
-  }
-  if (state === null) {
-    return caseErr('invalid_payload', 'Replay produced no state.');
   }
   return ok(state);
 }

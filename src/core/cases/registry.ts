@@ -28,11 +28,13 @@ export function toPublicRegistryEntry(c: CaseRecord): Result<PublicRegistryEntry
     return err({ kind: 'invalid_payload', message: 'Case has no identifiers.' });
   }
   const identifierDisplay =
-    primary.kind === 'email'
-      ? maskEmail(primary.display)
-      : primary.kind === 'phone'
-        ? maskPhone(primary.display)
-        : primary.display;
+    primary.display.includes('*')
+      ? primary.display
+      : primary.kind === 'email'
+        ? maskEmail(primary.display)
+        : primary.kind === 'phone'
+          ? maskPhone(primary.display)
+          : primary.display;
 
   return ok({
     id: c.id,

@@ -137,6 +137,10 @@ describe('normalizeIdentifier', () => {
     expect(normalizeIdentifier('email', 'hr@127.0.0.1').ok).toBe(false);
     expect(normalizeIdentifier('email', 'hr@localhost').ok).toBe(false);
     expect(normalizeIdentifier('email', 'no-at-sign').ok).toBe(false);
+    expect(normalizeIdentifier('email', 'bad user@acme.test').ok).toBe(false);
+    expect(normalizeIdentifier('email', `${'a'.repeat(65)}@acme.test`).ok).toBe(false);
+    expect(normalizeIdentifier('email', 'a@').ok).toBe(false);
+    expect(normalizeIdentifier('email', 'a@b..c').ok).toBe(false);
   });
 
   it('normalizes Indian phones by default and international E.164 with leading +', () => {
@@ -171,7 +175,12 @@ describe('normalizeIdentifier', () => {
     }
     expect(normalizeIdentifier('url', 'acme.test').ok).toBe(false);
     expect(normalizeIdentifier('domain', 'https://acme.test').ok).toBe(false);
+    expect(normalizeIdentifier('domain', 'acme .test').ok).toBe(false);
     expect(normalizeIdentifier('url', 'https://user:pass@acme.test').ok).toBe(false);
+    expect(normalizeIdentifier('company_name', '   ').ok).toBe(false);
+    expect(normalizeIdentifier('cin', '').ok).toBe(false);
+    expect(normalizeIdentifier('gstin', '').ok).toBe(false);
+    expect(normalizeIdentifier('gstin', 'BAD').ok).toBe(false);
   });
 
   it('normalizes company names by NFKC, case-folding, punctuation collapse and suffix stripping', () => {
@@ -214,11 +223,14 @@ describe('versioned peppers and keyed hashing', () => {
   it('validates kids and >= 32-byte secrets', () => {
     expect(validatePepperSet(peppers).ok).toBe(true);
     expect(validatePepperSet({ activeKid: 'bad', keys: { bad: k1 } }).ok).toBe(false);
+    expect(validatePepperSet({ activeKid: 'k1', keys: { k1, bad: k2 } }).ok).toBe(false);
     expect(validatePepperSet({ activeKid: 'k2', keys: { k1 } }).ok).toBe(false);
+    expect(validatePepperSet({ activeKid: 'k1', keys: { k1: '' } }).ok).toBe(false);
+    expect(validatePepperSet({ activeKid: 'k1', keys: { k1: 'not!base64' } }).ok).toBe(false);
     expect(validatePepperSet({ activeKid: 'k1', keys: { k1: 'short' } }).ok).toBe(false);
   });
 
-  it('hashes with activeKid, returns all lookup digests, and rejects retired kids', () => {
+  it('hashes with activeKid, returns all lookup digests, and rejects retired or invalid kids', () => {
     const hashed = hashIdentifier('email', 'hr@acme.test', peppers);
     expect(hashed.ok).toBe(true);
     if (!hashed.ok) return;
@@ -239,6 +251,11 @@ describe('versioned peppers and keyed hashing', () => {
     const retired = hashIdentifierWithKid('email', 'hr@acme.test', 'k99', peppers);
     expect(retired.ok).toBe(false);
     if (!retired.ok) expect(retired.error.kind).toBe('pepper_retired');
+
+    expect(hashIdentifierWithKid('email', 'hr@acme.test', 'bad', peppers).ok).toBe(false);
+    expect(hashIdentifierWithKid('email', 'hr@acme.test', 'k1', { activeKid: 'bad', keys: {} }).ok).toBe(false);
+    expect(hashIdentifier('email', 'hr@acme.test', { activeKid: 'bad', keys: {} }).ok).toBe(false);
+    expect(lookupDigests('email', 'hr@acme.test', { activeKid: 'bad', keys: {} }).ok).toBe(false);
   });
 });
 

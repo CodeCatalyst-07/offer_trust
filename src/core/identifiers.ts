@@ -95,6 +95,9 @@ function normalizeEmail(raw: string): Result<NormalizedIdentifier, IdentifierErr
   if (local.length > MAX_LOCAL_CHARS || !/^[^\s@]+$/u.test(local)) {
     return idErr('email', 'invalid_format', 'Email local part is invalid.');
   }
+  if (domainPart.includes('..')) {
+    return idErr('email', 'invalid_format', 'Email domain is invalid.');
+  }
   const parsed = parseHost(domainPart);
   if (!parsed.ok || parsed.value.hasUserInfo) {
     return idErr('email', 'invalid_format', 'Email domain is invalid.');
@@ -143,7 +146,9 @@ function normalizeDomainOrUrl(
 ): Result<NormalizedIdentifier, IdentifierError> {
   const nfkc = raw.normalize('NFKC').trim();
   if (nfkc.length === 0) return idErr(kind, 'empty', `${kind} is empty.`);
-  if (/\s/u.test(nfkc)) return idErr(kind, 'invalid_format', `${kind} cannot contain spaces.`);
+  if (/\s/u.test(nfkc) || nfkc.includes('..')) {
+    return idErr(kind, 'invalid_format', `${kind} is malformed.`);
+  }
   if (kind === 'url' && !/^https?:\/\//iu.test(nfkc)) {
     return idErr(kind, 'invalid_format', 'URL must start with http:// or https://.');
   }

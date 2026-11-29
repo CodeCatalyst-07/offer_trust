@@ -42,6 +42,7 @@ export default defineConfig({
           environment: 'node',
           include: ['tests/**/*.test.ts'],
           exclude: ['tests/web/**'],
+          setupFiles: ['tests/setup-no-network.ts'],
         },
       },
     ],
