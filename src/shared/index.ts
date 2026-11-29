@@ -3,6 +3,7 @@
 export * from './analysis.js';
 export * from './api.js';
 export * from './assert.js';
+export * from './cases.js';
 export * from './consent.js';
 export * from './credentials.js';
 export * from './flag.js';

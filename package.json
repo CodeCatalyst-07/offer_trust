@@ -26,7 +26,8 @@
     "fixtures": "tsx scripts/generate-fixtures.ts",
     "calibrate": "tsx scripts/dev/calibrate.ts",
     "docs:rules": "tsx scripts/dev/generate-rules-doc.ts",
-    "docs:outcomes": "tsx scripts/dev/generate-outcomes-doc.ts"
+    "docs:outcomes": "tsx scripts/dev/generate-outcomes-doc.ts",
+    "docs:cases": "tsx scripts/dev/generate-case-states-doc.ts"
   },
   "dependencies": {
     "firebase": "^13.4.0",
