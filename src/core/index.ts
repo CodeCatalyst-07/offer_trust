@@ -2,6 +2,21 @@
 // records. No I/O, no clock, no randomness. Imports only src/shared (and tldts).
 export { analyzeOffer, type AnalyzeDeps, type AnalyzeInput } from './analyze.js';
 export {
+  appendEntry,
+  canonicalJson,
+  checkpoint,
+  computeEntryHash,
+  genesisPrevHash,
+  hashAuditDetails,
+  verifyChain,
+  type AuditEntryInput,
+  type AuditError,
+  type AuditErrorKind,
+  type AuditVerifyResult,
+  type CanonicalError,
+  type CanonicalErrorKind,
+} from './audit/index.js';
+export {
   APPEAL_WINDOW_DAYS,
   CASE_EVENT_TYPES,
   CASE_TRANSITIONS,
