@@ -18,10 +18,23 @@ import { gradeLevel, verdictWordsIn } from './helpers/readability.js';
 const source = (): Record<string, unknown> =>
   structuredClone(ruleSource()) as Record<string, unknown>;
 
-describe('the 2026.11.1 ruleset', () => {
+describe('the 2026.11.2 ruleset', () => {
   it('validates and carries its version', () => {
-    expect(RULESET.version).toBe('2026.11.1');
+    expect(RULESET.version).toBe('2026.11.2');
     expect(RULESET.signals.length).toBeGreaterThanOrEqual(25);
+  });
+
+  it('keeps the confirm-before-mismatch policy in data, and validates it', () => {
+    expect(RULESET.verification.confirmBeforeMismatch).toEqual(['low']);
+    const withLevels = (levels: unknown): Record<string, unknown> => ({
+      ...source(),
+      verification: { confirmBeforeMismatch: levels },
+    });
+    expect(parseRuleset(withLevels([])).ok).toBe(true);
+    expect(parseRuleset(withLevels(['low', 'unknown'])).ok).toBe(true);
+    expect(parseRuleset(withLevels(['low', 'low'])).ok).toBe(false);
+    expect(parseRuleset(withLevels(['high'])).ok).toBe(false);
+    expect(parseRuleset({ ...source(), verification: undefined }).ok).toBe(false);
   });
 
   it('has unique signal ids, valid weights and a note on each', () => {
@@ -261,7 +274,7 @@ describe('renderRulesDoc', () => {
 
   it('lists every signal with its weight', () => {
     for (const s of RULESET.signals) expect(doc).toContain(`\`${s.id}\``);
-    expect(doc).toContain('Ruleset version: **2026.11.1**');
+    expect(doc).toContain('Ruleset version: **2026.11.2**');
   });
 
   it('says that synthetic calibration proves consistency, not accuracy', () => {

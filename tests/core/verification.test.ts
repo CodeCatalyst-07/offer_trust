@@ -107,6 +107,94 @@ describe('verifyOffer with an issuer record', () => {
   });
 });
 
+describe('low-confidence extraction never causes a hard stop', () => {
+  const wrongSalary: OfferFields = { ...fields, baseSalary: 1500000 };
+  const lowSalary: OfferFields = { ...wrongSalary, confidence: { baseSalary: 'low' } };
+  const highSalary: OfferFields = { ...wrongSalary, confidence: { baseSalary: 'high' } };
+  const policy = { confirmBeforeMismatch: ['low'] as const };
+
+  it('asks for confirmation when a differing field was read with low confidence', () => {
+    const result = verifyOffer({ ...base, fields: lowSalary, ...policy });
+    expect(result.status).toBe('unverified');
+    expect(result.reasons).toEqual(['needs_confirmation']);
+    expect(result.diffs).toEqual([
+      { field: 'baseSalary', presented: 1500000, expected: 1200000, needsConfirmation: true },
+    ]);
+    expect(result.matchedOrgKey).toBe('acme');
+  });
+
+  it('is a mismatch once the user confirms the same field', () => {
+    const result = verifyOffer({
+      ...base,
+      fields: lowSalary,
+      ...policy,
+      confirmedFields: new Set(['baseSalary']),
+    });
+    expect(result.status).toBe('mismatch');
+    expect(result.reasons).toEqual(['fields_differ']);
+    expect(result.diffs[0]?.needsConfirmation).toBeUndefined();
+  });
+
+  it('is a mismatch, as before, when the differing field was read with high confidence', () => {
+    expect(verifyOffer({ ...base, fields: highSalary, ...policy }).status).toBe('mismatch');
+  });
+
+  it('treats a field with no confidence entry as before unless the ruleset says otherwise', () => {
+    expect(verifyOffer({ ...base, fields: wrongSalary, ...policy }).status).toBe('mismatch');
+    expect(
+      verifyOffer({ ...base, fields: wrongSalary, confirmBeforeMismatch: ['unknown'] }).status,
+    ).toBe('unverified');
+  });
+
+  it('does nothing when the ruleset has no confirm levels', () => {
+    expect(verifyOffer({ ...base, fields: lowSalary }).status).toBe('mismatch');
+  });
+
+  it('is a mismatch when one differing field is firm, and keeps the soft one marked', () => {
+    const mixed: OfferFields = {
+      ...lowSalary,
+      companyName: 'Other Co',
+      confidence: { baseSalary: 'low', companyName: 'high' },
+    };
+    const result = verifyOffer({ ...base, fields: mixed, ...policy });
+    expect(result.status).toBe('mismatch');
+    expect(result.reasons).toEqual(['fields_differ']);
+    expect(result.diffs.map((d) => [d.field, d.needsConfirmation])).toEqual([
+      ['companyName', undefined],
+      ['baseSalary', true],
+    ]);
+  });
+
+  it('never softens a wrong issuer code', () => {
+    const result = verifyOffer({
+      ...base,
+      fields: { ...lowSalary, issuerCode: withBadCheckCharacter(CODE) },
+      ...policy,
+    });
+    expect(result.status).toBe('mismatch');
+    expect(result.reasons).not.toContain('needs_confirmation');
+    expect(result.reasons.some((r) => r.startsWith('code_'))).toBe(true);
+  });
+
+  it('still verifies a letter whose fields all match, whatever the confidence', () => {
+    const sure: OfferFields = { ...fields, confidence: { baseSalary: 'low' } };
+    expect(verifyOffer({ ...base, fields: sure, ...policy }).status).toBe('verified');
+  });
+
+  it('marks differences from diffFields with the options given', () => {
+    const diffs = diffFields(lowSalary, record.fields, { confirmLevels: ['low'] });
+    expect(diffs).toEqual([
+      { field: 'baseSalary', presented: 1500000, expected: 1200000, needsConfirmation: true },
+    ]);
+    expect(
+      diffFields(lowSalary, record.fields, {
+        confirmLevels: ['low'],
+        confirmed: new Set(['baseSalary']),
+      }),
+    ).toEqual([{ field: 'baseSalary', presented: 1500000, expected: 1200000 }]);
+  });
+});
+
 describe('diffFields', () => {
   it('ignores case and spacing in names and dates written in another valid form', () => {
     const presented: OfferFields = {

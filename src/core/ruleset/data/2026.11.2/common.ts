@@ -1,4 +1,4 @@
-export const RULESET_VERSION = '2026.11.1';
+export const RULESET_VERSION = '2026.11.2';
 
 /**
  * Free-mail providers. `freemail.test` is a reserved-domain stand-in so synthetic fixtures can
@@ -49,6 +49,16 @@ export const SCORING = {
   mediumFrom: 0.25,
   highFrom: 0.55,
   criticalFrom: 0.8,
+} as const;
+
+/**
+ * Which extraction confidence levels make a difference from the issuer record wait for the
+ * user's confirmation instead of counting as a mismatch. `low` is a field the extractor marked
+ * low. `unknown` is a field with no confidence entry at all. Only `low` is on today, so letters
+ * that carry no confidence behave as they always did.
+ */
+export const VERIFICATION = {
+  confirmBeforeMismatch: ['low'],
 } as const;
 
 export const THRESHOLDS = {

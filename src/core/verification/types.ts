@@ -31,4 +31,8 @@ export interface VerifyInput {
   readonly issuerRecord?: IssuerRecord | undefined;
   readonly templates: readonly RegisteredTemplate[];
   readonly pepper: string;
+  /** Confidence levels that make a difference wait for confirmation. From the ruleset. */
+  readonly confirmBeforeMismatch?: readonly ('low' | 'unknown')[];
+  /** Fields the user has confirmed. They count as full confidence. */
+  readonly confirmedFields?: ReadonlySet<string>;
 }

@@ -57,6 +57,22 @@ export const CANDIDATE_ROWS: readonly ActionRow[] = [
     steps: [OFFICIAL, 'Ask for the reason in writing before you send anything.'],
   },
   {
+    id: 'candidate-confirm-field',
+    when: {
+      role: 'candidate',
+      verification: 'unverified',
+      band: ALL_BANDS,
+      paymentDemanded: false,
+      needsConfirmation: true,
+    },
+    headline: 'Check one detail first. We could not read part of the letter with confidence.',
+    steps: [
+      'Look at the letter and confirm the detail we show you, or correct it.',
+      'We compare the letter with the issuer record again after you confirm.',
+      OFFICIAL,
+    ],
+  },
+  {
     id: 'candidate-unverified-serious',
     when: { role: 'candidate', verification: 'unverified', band: SERIOUS, paymentDemanded: false },
     headline: 'Be careful. Check the company before you reply.',

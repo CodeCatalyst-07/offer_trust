@@ -11,7 +11,7 @@ import { gradeLevel, verdictWordsIn } from './helpers/readability.js';
 
 const BOOLS = [false, true] as const;
 
-/** Every combination of role, verification, band and the three context flags. */
+/** Every combination of role, verification, band and the four context flags. */
 function allContexts(): ActionContext[] {
   const all: ActionContext[] = [];
   for (const role of ROLES)
@@ -19,24 +19,26 @@ function allContexts(): ActionContext[] {
       for (const band of BANDS)
         for (const paymentDemanded of BOOLS)
           for (const ownOrganisationLetter of BOOLS)
-            for (const claimsLackEvidence of BOOLS) {
-              all.push({
-                role,
-                verification,
-                band,
-                paymentDemanded,
-                ownOrganisationLetter,
-                claimsLackEvidence,
-              });
-            }
+            for (const claimsLackEvidence of BOOLS)
+              for (const needsConfirmation of BOOLS) {
+                all.push({
+                  role,
+                  verification,
+                  band,
+                  paymentDemanded,
+                  ownOrganisationLetter,
+                  claimsLackEvidence,
+                  needsConfirmation,
+                });
+              }
   return all;
 }
 
 describe('the action table', () => {
   const contexts = allContexts();
 
-  it('covers every one of the 384 combinations', () => {
-    expect(contexts).toHaveLength(4 * 3 * 4 * 2 * 2 * 2);
+  it('covers every one of the 768 combinations', () => {
+    expect(contexts).toHaveLength(4 * 3 * 4 * 2 * 2 * 2 * 2);
     const missing = contexts.filter((c) => !decideAction(c).ok);
     expect(missing, `no action for: ${JSON.stringify(missing.slice(0, 3))}`).toEqual([]);
   });
@@ -94,6 +96,7 @@ describe('the required examples', () => {
     paymentDemanded: true,
     ownOrganisationLetter: false,
     claimsLackEvidence: false,
+    needsConfirmation: false,
   };
 
   it('tells a candidate to not pay, check the company and report it', () => {
@@ -130,6 +133,46 @@ describe('the required examples', () => {
       ownOrganisationLetter: true,
     });
     expect(result.ok && result.value.id).toBe('company-mismatch-own');
+  });
+});
+
+describe('confirming a field read with low confidence', () => {
+  const base: ActionContext = {
+    role: 'candidate',
+    verification: 'unverified',
+    band: 'low',
+    paymentDemanded: false,
+    ownOrganisationLetter: false,
+    claimsLackEvidence: false,
+    needsConfirmation: true,
+  };
+  const id = (ctx: ActionContext): string | undefined => {
+    const result = decideAction(ctx);
+    return result.ok ? result.value.id : undefined;
+  };
+  it('asks each role to confirm the field, at any band', () => {
+    for (const band of BANDS) {
+      expect(id({ ...base, band })).toBe('candidate-confirm-field');
+      expect(id({ ...base, band, role: 'hr' })).toBe('org-confirm-field');
+      expect(id({ ...base, band, role: 'company', ownOrganisationLetter: true })).toBe(
+        'org-confirm-field',
+      );
+      expect(id({ ...base, band, role: 'moderator' })).toBe('moderator-confirm-field');
+    }
+  });
+  it('still tells a candidate not to pay when a fee is demanded', () => {
+    expect(id({ ...base, band: 'high', paymentDemanded: true })).toBe(
+      'candidate-unverified-serious-payment',
+    );
+    expect(id({ ...base, band: 'low', paymentDemanded: true })).toBe('candidate-mild-payment');
+  });
+  it('asks a moderator for evidence first when claims lack it', () => {
+    expect(id({ ...base, role: 'moderator', claimsLackEvidence: true })).toBe(
+      'moderator-lacks-evidence',
+    );
+  });
+  it('leaves a plain unverified letter on its old action', () => {
+    expect(id({ ...base, needsConfirmation: false })).toBe('candidate-unverified-low');
   });
 });
 

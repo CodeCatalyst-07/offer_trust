@@ -21,6 +21,8 @@ export const fieldDiffSchema = z.strictObject({
   field: z.string().min(1).max(64),
   presented: comparable,
   expected: comparable,
+  /** The extractor was not sure of this field, so the user should confirm it first. */
+  needsConfirmation: z.boolean().optional(),
 });
 export type FieldDiff = z.infer<typeof fieldDiffSchema>;
 
@@ -34,6 +36,7 @@ export const VERIFICATION_REASONS = [
   'impersonation',
   'template_known_domain',
   'no_record',
+  'needs_confirmation',
 ] as const;
 export const verificationReasonSchema = z.enum(VERIFICATION_REASONS);
 export type VerificationReason = z.infer<typeof verificationReasonSchema>;

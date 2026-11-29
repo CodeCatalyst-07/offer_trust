@@ -1,4 +1,4 @@
-import type { FieldDiff, OfferFields, PayComponent } from '../../shared/index.js';
+import type { FieldDiff, OfferFieldName, OfferFields, PayComponent } from '../../shared/index.js';
 import { canonicalIsoDate } from '../dates.js';
 import { normalizeText } from '../text/normalize.js';
 
@@ -48,18 +48,48 @@ const SPECS: readonly Spec[] = [
   { field: 'registrationNumber', read: text((f) => f.registrationNumber, nameKey) },
 ];
 
+export type ConfirmLevel = 'low' | 'unknown';
+
+export interface DiffOptions {
+  /** Confidence levels that make a difference wait for confirmation. None by default. */
+  readonly confirmLevels?: readonly ConfirmLevel[];
+  /** Fields the user has confirmed. They count as full confidence. */
+  readonly confirmed?: ReadonlySet<string>;
+}
+
+function needsConfirmation(presented: OfferFields, field: string, options: DiffOptions): boolean {
+  const levels = options.confirmLevels ?? [];
+  if (levels.length === 0 || options.confirmed?.has(field)) return false;
+  const level = presented.confidence?.[field as OfferFieldName];
+  if (level === 'high') return false;
+  return levels.includes(level ?? 'unknown');
+}
+
 /**
  * Compares a letter's fields with the issuer's record. Only fields that the record holds are
  * checked. Amounts and currency must match exactly, dates after normalization, and names
  * ignoring case and spacing. A field that the record has but the letter lacks is a difference.
+ *
+ * A difference in a field that was read with low confidence (as the options say) is marked
+ * `needsConfirmation`. Such a difference is not yet a mismatch.
  */
-export function diffFields(presented: OfferFields, expected: OfferFields): FieldDiff[] {
+export function diffFields(
+  presented: OfferFields,
+  expected: OfferFields,
+  options: DiffOptions = {},
+): FieldDiff[] {
   const diffs: FieldDiff[] = [];
   for (const spec of SPECS) {
     const want = spec.read(expected);
     if (want === null) continue;
     const got = spec.read(presented);
-    if (got !== want) diffs.push({ field: spec.field, presented: got, expected: want });
+    if (got === want) continue;
+    const diff: FieldDiff = { field: spec.field, presented: got, expected: want };
+    diffs.push(
+      needsConfirmation(presented, spec.field, options)
+        ? { ...diff, needsConfirmation: true }
+        : diff,
+    );
   }
   return diffs;
 }

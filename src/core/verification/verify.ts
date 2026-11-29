@@ -24,8 +24,10 @@ function codeProblem(input: VerifyInput, codeHash: string): VerificationReason |
  * Compares the letter with what the issuer registered.
  *
  * 1. An issuer record exists, the code is valid and matches, and every field matches: verified.
- * 2. An issuer record exists but the code is missing or wrong, or any field differs: mismatch,
- *    with the differences. This is a hard stop.
+ * 2. An issuer record exists but the code is missing or wrong, or a field differs and the
+ *    extraction of that field is trusted: mismatch, with the differences. This is a hard stop.
+ *    A difference only in fields read with low confidence is unverified (`needs_confirmation`),
+ *    never a mismatch, until the user confirms those fields.
  * 3. No record, but the letter matches a registered template and the sender's domain is not
  *    one of that organisation's verified domains: mismatch (impersonation).
  * 4. No record and the sender's domain is verified for the matched template: unverified, and
@@ -38,10 +40,23 @@ export function verifyOffer(input: VerifyInput): VerificationResult {
     const reasons: VerificationReason[] = [];
     const problem = codeProblem(input, record.codeHash);
     if (problem !== null) reasons.push(problem);
-    const diffs = diffFields(input.fields, record.fields);
-    if (diffs.length > 0) reasons.push('fields_differ');
-    if (reasons.length === 0) {
+    const diffs = diffFields(input.fields, record.fields, {
+      confirmLevels: input.confirmBeforeMismatch ?? [],
+      confirmed: input.confirmedFields ?? new Set(),
+    });
+    const firm = diffs.filter((d) => d.needsConfirmation !== true);
+    if (firm.length > 0) reasons.push('fields_differ');
+    if (reasons.length === 0 && diffs.length === 0) {
       return { status: 'verified', reasons: ['matched'], diffs: [], matchedOrgKey: record.orgKey };
+    }
+    if (reasons.length === 0) {
+      // Every difference is in a field that was read with low confidence. Ask, do not accuse.
+      return {
+        status: 'unverified',
+        reasons: ['needs_confirmation'],
+        diffs,
+        matchedOrgKey: record.orgKey,
+      };
     }
     return { status: 'mismatch', reasons, diffs, matchedOrgKey: record.orgKey };
   }

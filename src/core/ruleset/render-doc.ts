@@ -2,6 +2,13 @@ import { LANGUAGES, LIST_NAMES, type Ruleset } from './schema.js';
 
 const cell = (text: string): string => text.replaceAll('|', '\\|').replaceAll('\n', ' ');
 
+function confirmLine(ruleset: Ruleset): string {
+  const levels = ruleset.verification.confirmBeforeMismatch;
+  return levels.length === 0
+    ? '- A difference from the issuer record is always a mismatch, whatever the extraction confidence.'
+    : `- A difference from the issuer record in a field read with ${levels.join(' or ')} confidence needs the user to confirm it first. It is "unverified", not a mismatch, until confirmed.`;
+}
+
 /**
  * Renders the rules document from the ruleset, so the document cannot drift from the data.
  * `npm run docs:rules` writes the result to docs/RULES.md and a test fails if the file is stale.
@@ -69,6 +76,7 @@ export function renderRulesDoc(ruleset: Ruleset): string {
     `- Link shorteners: ${ruleset.shorteners.length}`,
     `- A deadline within ${ruleset.thresholds.urgentHours} hours counts as pressure.`,
     `- Pay components may differ from the total by up to ${ruleset.thresholds.sumTolerance * 100}% before we mention it.`,
+    confirmLine(ruleset),
     '',
   ];
   return lines.join('\n');

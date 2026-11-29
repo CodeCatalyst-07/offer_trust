@@ -11,7 +11,7 @@ OfferTrust tells people how much risk an offer letter carries. A wrong or unexpl
 **Rules decide. A model may help read the letter and word an explanation, but it never owns a score.**
 
 - Every check is a pure function in `src/core/rules`. It returns flags. A flag has a signal id, a weight, a severity, evidence quotes and a plain-language `{saw, matters, todo}`.
-- Weights, severities, keyword lists and thresholds are data in a versioned ruleset (`src/core/ruleset/data/2026.11.1`). A zod schema validates it. The schema rejects any regular expression that is not provably linear-time: no unbounded repeats, no nested repeats, no back-references, no look-around.
+- Weights, severities, keyword lists and thresholds are data in a versioned ruleset (`src/core/ruleset/data/2026.11.2`). A zod schema validates it. The schema rejects any regular expression that is not provably linear-time: no unbounded repeats, no nested repeats, no back-references, no look-around.
 - Every flag has evidence. `makeFlag` drops any quote that is not found word for word in the letter (or in the field it names), and makes no flag if none is left. A test checks every flag in every fixture.
 - **Score:** rule risk is `1 - product(1 - weight)`. Model flags are capped at 0.10 each and 0.25 in total, and only count if their quote is found verbatim. Total risk combines the two the same way.
 - **Hard stops:** an issuer mismatch, or a blacklisted identifier together with a payment demand. Only rule flags can cause one, so a model can never trigger a hard stop. A hard stop is always critical.

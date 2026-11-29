@@ -23,7 +23,8 @@ export function rowMatches(when: ActionWhen, ctx: ActionContext): boolean {
     includes(when.band, ctx.band) &&
     includes(when.paymentDemanded, ctx.paymentDemanded) &&
     includes(when.ownOrganisationLetter, ctx.ownOrganisationLetter) &&
-    includes(when.claimsLackEvidence, ctx.claimsLackEvidence)
+    includes(when.claimsLackEvidence, ctx.claimsLackEvidence) &&
+    includes(when.needsConfirmation, ctx.needsConfirmation)
   );
 }
 

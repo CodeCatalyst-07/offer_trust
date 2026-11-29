@@ -11,6 +11,8 @@ export interface ActionContext {
   readonly ownOrganisationLetter: boolean;
   /** Some claims made about the letter had no quote that could be found in it. */
   readonly claimsLackEvidence: boolean;
+  /** A field that differs from the issuer record was read with low confidence, so ask first. */
+  readonly needsConfirmation: boolean;
 }
 
 /** A condition. A missing key matches anything. A list matches any of its members. */
@@ -23,6 +25,7 @@ export interface ActionWhen {
   readonly paymentDemanded?: boolean;
   readonly ownOrganisationLetter?: boolean;
   readonly claimsLackEvidence?: boolean;
+  readonly needsConfirmation?: boolean;
 }
 
 /** One row of the decision table. The first row that matches wins. */

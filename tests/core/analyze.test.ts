@@ -51,7 +51,7 @@ describe('analyzeOffer', () => {
       band: 'low',
       score: 0,
       flags: [],
-      rulesetVersion: '2026.11.1',
+      rulesetVersion: '2026.11.2',
       truncated: false,
     });
     expect(result.verification.status).toBe('unverified');
@@ -301,5 +301,62 @@ describe('analyzeOffer', () => {
     const input = { ...base, text, issuerRecord: record };
     analyzeOffer(input, deps); // warm up
     expect(bestOfMs(() => analyzeOffer(input, deps), 5)).toBeLessThan(50);
+  });
+});
+
+describe('low-confidence extraction never causes a hard stop', () => {
+  const withRecord = (extra: Partial<AnalyzeInput>): AnalyzeInput => ({
+    ...base,
+    issuerRecord: record,
+    ...extra,
+  });
+  const wrongPay: OfferFields = { ...fields, baseSalary: 900000 };
+
+  it('gives an unverified result with a confirm action, and no hard stop', () => {
+    const result = analyzeOffer(
+      withRecord({ fields: { ...wrongPay, confidence: { baseSalary: 'low' } } }),
+      deps,
+    );
+    expect(result.verification.status).toBe('unverified');
+    expect(result.verification.reasons).toEqual(['needs_confirmation']);
+    expect(result.hardStops).toEqual([]);
+    expect(result.flags.map((f) => f.id)).not.toContain('issuer_mismatch');
+    expect(result.band).not.toBe('critical');
+    expect(result.action.id).toBe('candidate-confirm-field');
+    expect(analysisResultSchema.safeParse(result).success).toBe(true);
+  });
+
+  it('is a mismatch hard stop once the user confirms the field', () => {
+    const result = analyzeOffer(
+      withRecord({
+        fields: { ...wrongPay, confidence: { baseSalary: 'low' } },
+        confirmedFields: ['baseSalary'],
+      }),
+      deps,
+    );
+    expect(result.verification.status).toBe('mismatch');
+    expect(result.hardStops.map((h) => h.id)).toEqual(['issuer_mismatch']);
+    expect(result.band).toBe('critical');
+  });
+
+  it('is a mismatch hard stop when the field was read with high confidence', () => {
+    const result = analyzeOffer(
+      withRecord({ fields: { ...wrongPay, confidence: { baseSalary: 'high' } } }),
+      deps,
+    );
+    expect(result.verification.status).toBe('mismatch');
+    expect(result.hardStops.map((h) => h.id)).toEqual(['issuer_mismatch']);
+  });
+
+  it('still says do not pay when a fee is demanded alongside a field to confirm', () => {
+    const result = analyzeOffer(
+      withRecord({
+        text: `${genuine.text} Pay the registration fee of INR 5000 today.`,
+        fields: { ...wrongPay, confidence: { baseSalary: 'low' } },
+      }),
+      deps,
+    );
+    expect(result.verification.status).toBe('unverified');
+    expect(result.action.headline).toMatch(/^Do not pay/);
   });
 });

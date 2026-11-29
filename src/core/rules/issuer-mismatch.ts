@@ -53,7 +53,7 @@ export const issuerMismatch: Rule = (ctx) => {
     const flag = makeFlag(ctx.source, 'issuer_impersonation', evidenceOf(ctx, ['senderEmail']));
     return flag ? [flag] : [];
   }
-  const names = v.diffs.map((d) => d.field);
+  const names = v.diffs.filter((d) => d.needsConfirmation !== true).map((d) => d.field);
   const codeProblem = v.reasons.some((r) => r.startsWith('code_'));
   const evidence = evidenceOf(ctx, codeProblem ? ['issuerCode', ...names] : names);
   const flag = makeFlag(ctx.source, 'issuer_mismatch', evidence, {

@@ -102,6 +102,20 @@ export const thresholdsSchema = z.strictObject({
   minTemplateChars: z.number().int().min(0),
 });
 
+export const CONFIRM_LEVELS = ['low', 'unknown'] as const;
+
+export const verificationPolicySchema = z.strictObject({
+  /**
+   * A field that differs from the issuer record and was extracted with one of these confidence
+   * levels is reported as needing confirmation. It does not count as a mismatch until the user
+   * confirms the value. A user-confirmed field counts as full confidence.
+   */
+  confirmBeforeMismatch: z
+    .array(z.enum(CONFIRM_LEVELS))
+    .max(CONFIRM_LEVELS.length)
+    .refine((levels) => new Set(levels).size === levels.length, 'levels must be unique'),
+});
+
 export const rulesetSchema = z
   .strictObject({
     version: z.string().regex(/^\d{4}\.\d{1,2}\.\d{1,2}$/u),
@@ -111,6 +125,7 @@ export const rulesetSchema = z
     shorteners: z.array(domain).min(1),
     scoring: scoringSchema,
     thresholds: thresholdsSchema,
+    verification: verificationPolicySchema,
   })
   .refine(
     (r) => new Set(r.signals.map((s) => s.id)).size === r.signals.length,

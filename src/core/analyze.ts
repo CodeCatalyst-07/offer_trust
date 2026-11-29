@@ -41,6 +41,8 @@ export interface AnalyzeInput {
   readonly verifiedDomains?: readonly string[];
   /** The letter claims to come from the user's own organisation (hr and company roles). */
   readonly ownOrganisationLetter?: boolean;
+  /** Fields the user has confirmed after a `needs_confirmation` result. They count as full confidence. */
+  readonly confirmedFields?: readonly string[];
   /** Flags proposed by a language model. Each is checked before it counts. */
   readonly llmFlags?: readonly unknown[];
 }
@@ -82,6 +84,8 @@ export function analyzeOffer(input: AnalyzeInput, deps: AnalyzeDeps): AnalysisRe
     issuerRecord: input.issuerRecord,
     templates: input.registeredTemplates ?? [],
     pepper: deps.pepper,
+    confirmBeforeMismatch: ruleset.verification.confirmBeforeMismatch,
+    confirmedFields: new Set(input.confirmedFields ?? []),
   });
   const trusted =
     verification.status === 'verified' ||
@@ -128,6 +132,7 @@ export function analyzeOffer(input: AnalyzeInput, deps: AnalyzeDeps): AnalysisRe
     paymentDemanded: flags.some((f) => f.source === 'rule' && PAYMENT_FLAGS.has(f.id)),
     ownOrganisationLetter: input.ownOrganisationLetter ?? false,
     claimsLackEvidence: llm.dropped > 0,
+    needsConfirmation: verification.reasons.includes('needs_confirmation'),
   });
   if (!action.ok) throw new Error(action.error);
 

@@ -32,6 +32,22 @@ export const MODERATOR_ROWS: readonly ActionRow[] = [
     ],
   },
   {
+    id: 'moderator-confirm-field',
+    when: {
+      role: 'moderator',
+      verification: 'unverified',
+      band: ALL_BANDS,
+      claimsLackEvidence: false,
+      needsConfirmation: true,
+    },
+    headline:
+      'A field that differs from the issuer record was read with low confidence. Ask for confirmation first.',
+    steps: [
+      'Ask the person who submitted the letter to confirm or correct the field.',
+      'Do not treat the difference as a mismatch until it is confirmed.',
+    ],
+  },
+  {
     id: 'moderator-unverified-serious',
     when: {
       role: 'moderator',

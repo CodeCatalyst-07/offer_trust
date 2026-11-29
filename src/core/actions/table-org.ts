@@ -39,6 +39,21 @@ export const ORG_ROWS: readonly ActionRow[] = [
     steps: ['Contact the issuer through its official website.', 'Report the letter for review.'],
   },
   {
+    id: 'org-confirm-field',
+    when: {
+      role: ['hr', 'company'],
+      verification: 'unverified',
+      band: ALL_BANDS,
+      needsConfirmation: true,
+    },
+    headline:
+      'Confirm one detail first. We could not read part of the letter with confidence, so we have not compared it yet.',
+    steps: [
+      'Look at the letter and confirm the detail we show you, or correct it.',
+      'We compare the letter with the issuer record again after you confirm.',
+    ],
+  },
+  {
     id: 'org-unverified-own-mild',
     when: {
       role: ['hr', 'company'],
