@@ -48,13 +48,13 @@ next action that a candidate sees. Other roles get their own actions from the sa
 | `needs_confirmation` | medium | issuer_mismatch | Unverified (not reachable) | - | - | An issuer hard stop needs a mismatch. |
 | `needs_confirmation` | medium | blacklist_with_payment | Unverified (not reachable) | - | - | A hard stop always gives the critical band. |
 | `needs_confirmation` | medium | both | Unverified (not reachable) | - | - | An issuer hard stop needs a mismatch. |
-| `needs_confirmation` | high | none | Unverified | candidate-confirm-field | candidate-unverified-serious-payment | - |
+| `needs_confirmation` | high | none | Unverified | candidate-unverified-serious | candidate-unverified-serious-payment | Secondary action: confirm-field. |
 | `needs_confirmation` | high | issuer_mismatch | Unverified (not reachable) | - | - | An issuer hard stop needs a mismatch. |
 | `needs_confirmation` | high | blacklist_with_payment | Unverified (not reachable) | - | - | A hard stop always gives the critical band. |
 | `needs_confirmation` | high | both | Unverified (not reachable) | - | - | An issuer hard stop needs a mismatch. |
-| `needs_confirmation` | critical | none | Unverified | candidate-confirm-field | candidate-unverified-serious-payment | - |
+| `needs_confirmation` | critical | none | Unverified | candidate-unverified-serious | candidate-unverified-serious-payment | Secondary action: confirm-field. |
 | `needs_confirmation` | critical | issuer_mismatch | Unverified (not reachable) | - | - | An issuer hard stop needs a mismatch. |
-| `needs_confirmation` | critical | blacklist_with_payment | Unverified | - | candidate-unverified-serious-payment | - |
+| `needs_confirmation` | critical | blacklist_with_payment | Unverified | - | candidate-unverified-serious-payment | Secondary action: confirm-field. |
 | `needs_confirmation` | critical | both | Unverified (not reachable) | - | - | An issuer hard stop needs a mismatch. |
 | `too_short` | low | none | Unverified | provide-full-letter | - | A fee demand alone already gives a higher band, so no action for a fee is listed. |
 | `too_short` | low | issuer_mismatch | Unverified (not reachable) | - | - | An issuer hard stop needs a mismatch. |

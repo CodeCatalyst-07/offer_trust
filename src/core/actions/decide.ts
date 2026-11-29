@@ -1,4 +1,4 @@
-import { err, ok, type NextAction, type Result } from '../../shared/index.js';
+import { err, ok, type NextAction, type Result, type Role, type SecondaryAction } from '../../shared/index.js';
 import { CANDIDATE_ROWS } from './table-candidate.js';
 import { MODERATOR_ROWS } from './table-moderator.js';
 import { ORG_ROWS } from './table-org.js';
@@ -34,6 +34,25 @@ export function findRow(ctx: ActionContext): ActionRow | undefined {
   return ACTION_ROWS.find((row) => rowMatches(row.when, ctx));
 }
 
+function confirmFieldRowFor(role: Role): ActionRow | undefined {
+  const id =
+    role === 'candidate'
+      ? 'candidate-confirm-field'
+      : role === 'moderator'
+        ? 'moderator-confirm-field'
+        : 'org-confirm-field';
+  return ACTION_ROWS.find((r) => r.id === id);
+}
+
+function secondaryConfirmAction(ctx: ActionContext, primaryId: string): SecondaryAction | undefined {
+  if (!ctx.needsConfirmation || ctx.tooShort || ctx.verification !== 'unverified') return undefined;
+  if (ctx.band !== 'high' && ctx.band !== 'critical') return undefined;
+  if (primaryId.endsWith('-confirm-field')) return undefined;
+  const source = confirmFieldRowFor(ctx.role);
+  if (!source) return undefined;
+  return { id: 'confirm-field', headline: source.headline, steps: [...source.steps] };
+}
+
 /**
  * The next best action for a person, from a table. A combination with no row is an error,
  * and a test lists every combination to make sure that never happens.
@@ -41,5 +60,11 @@ export function findRow(ctx: ActionContext): ActionRow | undefined {
 export function decideAction(ctx: ActionContext): Result<NextAction, string> {
   const row = findRow(ctx);
   if (!row) return err(`No action defined for ${JSON.stringify(ctx)}`);
-  return ok({ id: row.id, headline: row.headline, steps: [...row.steps] });
+  const secondary = secondaryConfirmAction(ctx, row.id);
+  return ok({
+    id: row.id,
+    headline: row.headline,
+    steps: [...row.steps],
+    ...(secondary ? { secondary } : {}),
+  });
 }

@@ -74,10 +74,18 @@ export const duplicateFindingSchema = z.strictObject({
 });
 export type DuplicateFinding = z.infer<typeof duplicateFindingSchema>;
 
+export const secondaryActionSchema = z.strictObject({
+  id: z.string().min(1),
+  headline: z.string().min(1).max(300),
+  steps: z.array(z.string().min(1).max(300)).min(1).max(6),
+});
+export type SecondaryAction = z.infer<typeof secondaryActionSchema>;
+
 export const nextActionSchema = z.strictObject({
   id: z.string().min(1),
   headline: z.string().min(1).max(300),
   steps: z.array(z.string().min(1).max(300)).min(1).max(6),
+  secondary: secondaryActionSchema.optional(),
 });
 export type NextAction = z.infer<typeof nextActionSchema>;
 

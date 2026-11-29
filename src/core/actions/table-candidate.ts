@@ -71,7 +71,7 @@ export const CANDIDATE_ROWS: readonly ActionRow[] = [
     when: {
       role: 'candidate',
       verification: 'unverified',
-      band: ALL_BANDS,
+      band: MILD,
       paymentDemanded: false,
       needsConfirmation: true,
     },

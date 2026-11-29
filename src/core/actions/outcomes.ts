@@ -118,7 +118,7 @@ export function outcomeRows(): OutcomeRow[] {
       for (const hardStop of HARD_STOP_KINDS) {
         const { reachable, note } = judge(verification, band, hardStop);
         const feeIsPossible = BAND_ORDER.indexOf(band) >= BAND_ORDER.indexOf(lowestBandWithFee());
-        const action = (paymentDemanded: boolean): string | null => {
+        const action = (paymentDemanded: boolean): { id: string; secondary?: string } | null => {
           if (!reachable) return null;
           if (paymentDemanded && !feeIsPossible) return null;
           // The blacklist stop is only ever raised together with a payment demand.
@@ -133,20 +133,35 @@ export function outcomeRows(): OutcomeRow[] {
             needsConfirmation: reasons.includes('needs_confirmation'),
             tooShort: verification === 'too_short',
           });
-          return result.ok ? result.value.id : null;
+          if (!result.ok) return null;
+          return result.value.secondary
+            ? { id: result.value.id, secondary: result.value.secondary.id }
+            : { id: result.value.id };
         };
+        const withoutFee = action(false);
+        const withFee = action(true);
+        const secondaryIds = [
+          ...new Set(
+            [withoutFee?.secondary, withFee?.secondary].filter(
+              (s): s is string => s !== undefined,
+            ),
+          ),
+        ];
+        const extraNotes = [
+          note === '' && !feeIsPossible
+            ? 'A fee demand alone already gives a higher band, so no action for a fee is listed.'
+            : note,
+          ...(secondaryIds.length > 0 ? [`Secondary action: ${secondaryIds.join(', ')}.`] : []),
+        ].filter((n) => n !== '');
         rows.push({
           verification,
           band,
           hardStop,
           reachable,
           outcome: OUTCOME[status],
-          actionWithoutFee: action(false),
-          actionWithFee: action(true),
-          note:
-            note === '' && !feeIsPossible
-              ? 'A fee demand alone already gives a higher band, so no action for a fee is listed.'
-              : note,
+          actionWithoutFee: withoutFee?.id ?? null,
+          actionWithFee: withFee?.id ?? null,
+          note: extraNotes.join(' '),
         });
       }
     }

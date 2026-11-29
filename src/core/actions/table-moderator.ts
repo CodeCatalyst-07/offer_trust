@@ -36,7 +36,7 @@ export const MODERATOR_ROWS: readonly ActionRow[] = [
     when: {
       role: 'moderator',
       verification: 'unverified',
-      band: ALL_BANDS,
+      band: MILD,
       claimsLackEvidence: false,
       needsConfirmation: true,
     },

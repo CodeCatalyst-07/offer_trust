@@ -43,7 +43,7 @@ export const ORG_ROWS: readonly ActionRow[] = [
     when: {
       role: ['hr', 'company'],
       verification: 'unverified',
-      band: ALL_BANDS,
+      band: MILD,
       needsConfirmation: true,
     },
     headline:

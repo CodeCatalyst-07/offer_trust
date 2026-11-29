@@ -348,7 +348,7 @@ describe('low-confidence extraction never causes a hard stop', () => {
     expect(result.hardStops.map((h) => h.id)).toEqual(['issuer_mismatch']);
   });
 
-  it('still says do not pay when a fee is demanded alongside a field to confirm', () => {
+  it('still says do not pay when a fee is demanded alongside a field to confirm, with confirm-field secondary', () => {
     const result = analyzeOffer(
       withRecord({
         text: `${genuine.text} Pay the registration fee of INR 5000 today.`,
@@ -357,7 +357,22 @@ describe('low-confidence extraction never causes a hard stop', () => {
       deps,
     );
     expect(result.verification.status).toBe('unverified');
+    expect(result.action.id).toBe('candidate-unverified-serious-payment');
     expect(result.action.headline).toMatch(/^Do not pay/);
+    expect(result.action.secondary?.id).toBe('confirm-field');
+  });
+
+  it('keeps serious risk action first when band is high without payment alongside needs_confirmation', () => {
+    const result = analyzeOffer(
+      withRecord({
+        fields: { ...wrongPay, senderEmail: 'hr@acrne.test', confidence: { baseSalary: 'low' } },
+      }),
+      deps,
+    );
+    expect(result.verification.status).toBe('unverified');
+    expect(result.band).toBe('high');
+    expect(result.action.id).toBe('candidate-unverified-serious');
+    expect(result.action.secondary?.id).toBe('confirm-field');
   });
 
   it('never returns Mismatch when the text is below minAnalyzableChars', () => {

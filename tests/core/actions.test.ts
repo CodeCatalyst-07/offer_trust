@@ -150,18 +150,43 @@ describe('confirming a field read with low confidence', () => {
     needsConfirmation: true,
     tooShort: false,
   };
-  const id = (ctx: ActionContext): string | undefined => {
+  const action = (ctx: ActionContext) => {
     const result = decideAction(ctx);
-    return result.ok ? result.value.id : undefined;
+    return result.ok ? result.value : undefined;
   };
-  it('asks each role to confirm the field, at any band', () => {
-    for (const band of BANDS) {
+  const id = (ctx: ActionContext): string | undefined => action(ctx)?.id;
+  it('asks each role to confirm the field when the band is low or medium', () => {
+    for (const band of ['low', 'medium'] as const) {
       expect(id({ ...base, band })).toBe('candidate-confirm-field');
+      expect(action({ ...base, band })?.secondary).toBeUndefined();
       expect(id({ ...base, band, role: 'hr' })).toBe('org-confirm-field');
       expect(id({ ...base, band, role: 'company', ownOrganisationLetter: true })).toBe(
         'org-confirm-field',
       );
       expect(id({ ...base, band, role: 'moderator' })).toBe('moderator-confirm-field');
+    }
+  });
+  it('keeps the serious risk action first when the band is high or critical, with confirm-field secondary', () => {
+    for (const band of ['high', 'critical'] as const) {
+      const candidate = action({ ...base, band });
+      expect(candidate?.id).toBe('candidate-unverified-serious');
+      expect(candidate?.secondary?.id).toBe('confirm-field');
+
+      const candidatePay = action({ ...base, band, paymentDemanded: true });
+      expect(candidatePay?.id).toBe('candidate-unverified-serious-payment');
+      expect(candidatePay?.secondary?.id).toBe('confirm-field');
+
+      const hr = action({ ...base, band, role: 'hr' });
+      expect(hr?.id).toBe('org-unverified-other-serious');
+      expect(hr?.secondary?.id).toBe('confirm-field');
+
+      const companyOwn = action({ ...base, band, role: 'company', ownOrganisationLetter: true });
+      expect(companyOwn?.id).toBe('org-unverified-own-serious');
+      expect(companyOwn?.secondary?.id).toBe('confirm-field');
+
+      const mod = action({ ...base, band, role: 'moderator' });
+      expect(mod?.id).toBe('moderator-unverified-serious');
+      expect(mod?.secondary?.id).toBe('confirm-field');
     }
   });
   it('still tells a candidate not to pay when a fee is demanded', () => {
